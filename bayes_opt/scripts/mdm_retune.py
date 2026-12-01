@@ -27,17 +27,16 @@ import sys
 
 import numpy as np
 import pandas as pd
-from scipy.linalg import cho_factor, cho_solve
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import aggregate_information as AI  # noqa: E402
-from halo_oe.obs_error import build_obs_error_covariance, receptors_to_km  # noqa: E402
-from adapters.covariance_builders import covariance_from_coordinates  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import halo_oe  # noqa: F401,E402
+from halo_oe.posthoc import FactorSolver  # noqa: E402
 
+CONTROL = "runs/inv_m3t_6flight"
+Z5_LEGS = {"20230726_1": [0, 2], "20230728_1": [0, 4, 6], "20230728_2": [0, 1], "20230809": [9]}
 OUT = "figures/exclude_legs"
 MDM = np.round(np.arange(0.005, 0.0401, 0.0025), 4)
 CORR = [0.75, 1.5, 2.25, 3.0, 5.0, 10.0, 20.0, 40.0]
@@ -47,72 +46,28 @@ INK, INK2, GRID = "#191919", "#666666", "#e3e3e3"
 CORR_COL = dict(zip(CORR, ["#b6d5f8", "#84b9f3", "#519ced", "#338ced", "#2370cd", "#1b64be", "#0f4a96", "#0e3d7e"]))
 
 
-def corr_matrix(lat, lon, fl, corr_km):
-    """Block-diagonal (per flight) unit-variance MDM correlation, dense."""
-    n = lat.size
-    C = np.zeros((n, n))
-    for f in np.unique(fl):
-        m = np.flatnonzero(fl == f)
-        xy = receptors_to_km(lat[m], lon[m])
-        S = covariance_from_coordinates(xy, stddev=1.0, correlation_length=corr_km,
-                                        diagonal_variance=np.ones(m.size))
-        C[np.ix_(m, m)] = S.matrix.toarray() if hasattr(S, "matrix") else S.to_dense()
-    return C
-
-
-def evaluate(HSH, C, d, U, pv, prior_mean, meas, mdm):
-    G = HSH + meas ** 2 * np.eye(d.size) + mdm ** 2 * C
-    cf = cho_factor(G, lower=True, check_finite=False)
-    Gd = cho_solve(cf, d, check_finite=False)
-    q = float(d @ Gd)
-    logdet = 2 * np.log(np.diag(cf[0])).sum()
-    KU = cho_solve(cf, U, check_finite=False)
-    mean = prior_mean + U.T @ Gd
-    sd = np.sqrt(np.clip(pv - np.einsum("ij,ij->j", U, KU), 0, None))
-    return q / d.size, -0.5 * (q + logdet + d.size * np.log(2 * np.pi)), mean, sd
-
-
 def main():
-    P = AI.prepare(AI.CONTROL)
-    b, d_all, U_all = P["b"], P["d"], P["U"]
-    Lt = np.tril(P["L"]); G_all = Lt @ Lt.T; del Lt
-    lat = np.asarray(b.receptors["receptor_lat"], float)
-    lon = np.asarray(b.receptors["receptor_lon"], float)
-    fl = b.receptors["receptor_flight"].astype(int)
-    assert P["keep"].all()
-
-    # R_old exactly as the pipeline builds it, per flight
-    cfg = b.cfg
-    R_old = np.zeros_like(G_all)
-    for f in np.unique(fl):
-        m = np.flatnonzero(fl == f)
-        Rf = build_obs_error_covariance(lat[m], lon[m], cfg)
-        R_old[np.ix_(m, m)] = Rf.matrix.toarray() if hasattr(Rf, "matrix") else Rf.to_dense()
-    C_ref = corr_matrix(lat, lon, fl, REF["corr"])
-    R_chk = REF["meas"] ** 2 * np.eye(lat.size) + REF["mdm"] ** 2 * C_ref
-    print(f"check: rebuilt R vs pipeline R, max |diff| {np.abs(R_chk - R_old).max():.2e} "
-          f"(max |R| {np.abs(R_old).max():.2e})")
-    HSH = G_all - R_old
-    del G_all
-
-    # receptor subsets
-    _, ids = AI.leg_ids_all(b)
-    drop = np.zeros(fl.size, bool)
-    for fid, legs in AI.Z5_LEGS.items():
-        drop |= (fl == b.flight_ids.index(fid)) & np.isin(ids, legs)
-    subsets = {"all legs": np.ones(fl.size, bool), "drop |z|>5": ~drop}
+    S = FactorSolver(CONTROL)
+    ag = S.aggregates()
+    names = ag["names"]
+    eye = np.eye(S.n)
+    C_ref = S.mdm_correlation(REF["corr"])
+    R_chk = REF["meas"] ** 2 * eye + REF["mdm"] ** 2 * C_ref
+    print(f"check: rebuilt R vs pipeline R, max |diff| {np.abs(R_chk - S.R0).max():.2e} "
+          f"(max |R| {np.abs(S.R0).max():.2e})")
+    drop = S.leg_mask(Z5_LEGS)
+    subsets = {"all legs": np.ones(S.n, bool), "drop |z|>5": ~drop}
 
     rows = []
     for corr in CORR:
-        C = C_ref if corr == REF["corr"] else corr_matrix(lat, lon, fl, corr)
+        C = C_ref if corr == REF["corr"] else S.mdm_correlation(corr)
         for sname, k in subsets.items():
-            Hk, Ck, dk, Uk = HSH[np.ix_(k, k)], C[np.ix_(k, k)], d_all[k], U_all[k]
             for mdm in MDM:
-                chi2, ll, mean, sd = evaluate(Hk, Ck, dk, Uk, P["pv"], P["prior_mean"], REF["meas"], mdm)
-                rows.append(dict(subset=sname, corr_km=corr, mdm_stddev=mdm, n_obs=int(k.sum()),
-                                 reduced_chi2=chi2, log_marginal_likelihood=ll,
-                                 **{f"mean:{q}": v for q, v in zip(P["names"], mean)},
-                                 **{f"sd:{q}": v for q, v in zip(P["names"], sd)}))
+                sol = S.solve(R=REF["meas"] ** 2 * eye + mdm ** 2 * C, keep=k, aggregates=ag)
+                rows.append(dict(subset=sname, corr_km=corr, mdm_stddev=mdm, n_obs=sol.n,
+                                 reduced_chi2=sol.chi2, log_marginal_likelihood=sol.loglik,
+                                 **{f"mean:{q}": v for q, v in zip(names, sol.mean)},
+                                 **{f"sd:{q}": v for q, v in zip(names, sol.sd)}))
             print(f"  done corr {corr} km, {sname}", flush=True)
         del C
     tab = pd.DataFrame(rows)

@@ -13,49 +13,29 @@ Output: figures/exclude_legs/mdm_two_component.csv
 """
 import os, sys
 import numpy as np, pandas as pd
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import aggregate_information as AI
-import mdm_retune as MR
-from halo_oe.obs_error import build_obs_error_covariance
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import halo_oe  # noqa: F401
+from halo_oe.posthoc import FactorSolver
+from mdm_retune import CONTROL, Z5_LEGS, REF
 
-P = AI.prepare(AI.CONTROL)
-b = P["b"]; d_all, U_all = P["d"], P["U"]
-Lt = np.tril(P["L"]); G = Lt @ Lt.T; del Lt
-lat = np.asarray(b.receptors["receptor_lat"], float); lon = np.asarray(b.receptors["receptor_lon"], float)
-fl = b.receptors["receptor_flight"].astype(int)
-R_old = np.zeros_like(G)
-for f in np.unique(fl):
-    m = np.flatnonzero(fl == f)
-    R_old[np.ix_(m, m)] = build_obs_error_covariance(lat[m], lon[m], b.cfg).matrix.toarray()
-HSH = G - R_old; del G, R_old
-_, ids = AI.leg_ids_all(b)
-drop = np.zeros(fl.size, bool)
-for fid, legs in AI.Z5_LEGS.items():
-    drop |= (fl == b.flight_ids.index(fid)) & np.isin(ids, legs)
-subsets = {"all legs": np.ones(fl.size, bool), "drop |z|>5": ~drop}
+S = FactorSolver(CONTROL)
+ag = S.aggregates()
+eye = np.eye(S.n)
+subsets = {"all legs": np.ones(S.n, bool), "drop |z|>5": ~S.leg_mask(Z5_LEGS)}
 
 A = np.round(np.arange(0.0, 0.0251, 0.0025), 4)
 B = np.round(np.arange(0.0, 0.0251, 0.0025), 4)
 rows = []
 for short, long_ in [(1.5, 20.0), (1.5, 40.0), (3.0, 40.0)]:
-    Cs, Cl = MR.corr_matrix(lat, lon, fl, short), MR.corr_matrix(lat, lon, fl, long_)
+    Cs, Cl = S.mdm_correlation(short), S.mdm_correlation(long_)
     for sname, k in subsets.items():
-        Hk, Csk, Clk, dk, Uk = HSH[np.ix_(k, k)], Cs[np.ix_(k, k)], Cl[np.ix_(k, k)], d_all[k], U_all[k]
         for a in A:
             for bb in B:
-                Gk = Hk + MR.REF["meas"] ** 2 * np.eye(dk.size) + a ** 2 * Csk + bb ** 2 * Clk
-                from scipy.linalg import cho_factor, cho_solve
-                cf = cho_factor(Gk, lower=True, check_finite=False)
-                Gd = cho_solve(cf, dk, check_finite=False)
-                q = float(dk @ Gd); logdet = 2 * np.log(np.diag(cf[0])).sum()
-                KU = cho_solve(cf, Uk, check_finite=False)
-                mean = P["prior_mean"] + Uk.T @ Gd
-                sd = np.sqrt(np.clip(P["pv"] - np.einsum("ij,ij->j", Uk, KU), 0, None))
+                sol = S.solve(R=REF["meas"] ** 2 * eye + a ** 2 * Cs + bb ** 2 * Cl, keep=k, aggregates=ag)
                 rows.append(dict(short_km=short, long_km=long_, subset=sname, a_short=a, b_long=bb,
-                                 reduced_chi2=q / dk.size,
-                                 ll=-0.5 * (q + logdet + dk.size * np.log(2 * np.pi)),
-                                 **{f"mean:{n}": v for n, v in zip(P["names"], mean)},
-                                 **{f"sd:{n}": v for n, v in zip(P["names"], sd)}))
+                                 reduced_chi2=sol.chi2, ll=sol.loglik,
+                                 **{f"mean:{n}": v for n, v in zip(sol.names, sol.mean)},
+                                 **{f"sd:{n}": v for n, v in zip(sol.names, sol.sd)}))
         print(f"done {short}/{long_} km {sname}", flush=True)
 t = pd.DataFrame(rows); t.to_csv("figures/exclude_legs/mdm_two_component.csv", index=False)
 one = pd.read_csv("figures/exclude_legs/mdm_retune_summary.csv")

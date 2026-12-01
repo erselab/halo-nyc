@@ -60,6 +60,7 @@ from adapters.gridded_state import Grid, _haversine_km
 from goe.config import Config
 from halo_oe.background import detect_legs, _load_receptor_time
 from halo_oe.flux import cell_areas_m2
+from halo_oe.posthoc import BundleView
 
 import dipole_diagnostic as D          # bin_residuals / find_clusters (§9)
 import joint_correlation_sweep as J    # pairwise_haversine / spatial_kernel (§24)
@@ -84,63 +85,14 @@ LEG_Z_THRESHOLD = 3.0
 
 
 # --------------------------------------------------------------------------- io
-class Bundle:
-    """Light-weight view of a saved inversion (no factors.npz)."""
+class Bundle(BundleView):
+    """Light-weight view of a saved inversion (no factors.npz); see halo_oe.posthoc."""
 
     def __init__(self, name: str, path: str):
-        self.name, self.path = name, path
-        with open(os.path.join(path, "layout.json")) as f:
-            layout = json.load(f)
-        self.inventory = layout["inventory"]
-        self.flight_ids = layout["flight_ids"]
-        with open(os.path.join(path, "report.json")) as f:
-            self.report = json.load(f)
-        self.diagnostics = self.report.pop("diagnostics", {})
-        self.cfg = Config(os.path.join(path, "config.ini"))
+        super().__init__(path, name)
 
-        with netCDF4.Dataset(os.path.join(path, "fields.nc")) as ds:
-            self.grid = Grid(np.asarray(ds["lat"][:]), np.asarray(ds["lon"][:]))
-            self.active = np.asarray(ds["active"][:])
-            self.group_prior = {v[len("groupprior_"):]: np.ma.filled(ds[v][:], 0.0).astype(float)
-                                for v in ds.variables if v.startswith("groupprior_")}
-            R = {v: np.ma.filled(ds[v][:], np.nan) for v in ds.variables
-                 if v.startswith("receptor") or v in
-                 ("enhancement", "modeled", "prior_modeled", "outlier_flag")}
-        self.receptors = R
-        self.categories = [c for c in self.report["names"] if c != "total"]
-
-        glat, glon = np.meshgrid(self.grid.lat, self.grid.lon, indexing="ij")
-        self.alat = glat.reshape(-1)[self.active]
-        self.alon = glon.reshape(-1)[self.active]
-        self.area = cell_areas_m2(self.grid).reshape(-1)[self.active]
-
-        # posterior scale factor per category, on active cells
-        self.scale = {}
-        with netCDF4.Dataset(os.path.join(path, "posterior.nc")) as ds:
-            for c in self.categories:
-                if c in ds.variables:
-                    self.scale[c] = np.ma.filled(ds[c][:], np.nan).reshape(-1)[self.active].astype(float)
-
-    # receptor helpers
-    @property
-    def resid(self):
-        return self.receptors["enhancement"] - self.receptors["modeled"]
-
-    @property
-    def prior_resid(self):
-        return self.receptors["enhancement"] - self.receptors["prior_modeled"]
-
-    @property
-    def good(self):
-        flag = self.receptors.get("outlier_flag")
-        flag = np.zeros(self.resid.size, bool) if flag is None else np.nan_to_num(flag).astype(bool)
-        return ~flag & np.isfinite(self.resid)
-
-    def flight_mask(self, fid):
-        return self.receptors["receptor_flight"].astype(int) == self.flight_ids.index(fid)
-
-    def total_density(self):
-        return sum(self.group_prior.values())
+    def legs(self, flight_data_dir=None):
+        return super().legs(flight_data_dir or FLIGHT_DATA_DIR)
 
 
 def load_bundles(spec: dict[str, str]) -> dict[str, Bundle]:
