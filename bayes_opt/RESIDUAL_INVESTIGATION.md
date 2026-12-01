@@ -3367,3 +3367,221 @@ there, then re-check NYC box and natural gas; (2) rerun
 only halves the scalar runaway, look for the remaining large-scale component
 on the background side, for example a per-flight planar-fit residual
 regressed on the category fingerprints `f_k`.
+
+## 34. Residual distributions, information content, and re-tuning the error model from saved factors (2026-12-01)
+
+Follow-up to §33.5. Everything here is computed from saved bundles; no new
+inversions were run. Outputs are in `figures/exclude_legs/`.
+
+### 34.1 Do the residuals become more Gaussian without the bad legs?
+
+Script: `scripts/residual_histograms_exclude_legs.py`
+(`residual_histograms_pooled.png`, `residual_histograms_by_flight.png`,
+`residual_gaussianity.csv`). Posterior residuals, pooled over the six flights:
+
+| set | n | sd (ppm) | robust sd ÷ sd | excess kurtosis | beyond 3 sd |
+|---|---|---|---|---|---|
+| control, all legs | 8,078 | 0.025 | 0.82 | +2.02 | 1.2% |
+| control, receptors kept by \|z\|>5 run | 6,825 | 0.020 | 0.92 | +1.40 | 0.40% |
+| drop \|z\|>5, refit | 6,825 | 0.019 | 0.94 | +1.28 | 0.32% |
+| control, receptors kept by \|z\|>3 run | 5,939 | 0.019 | 0.93 | +1.67 | 0.30% |
+| drop \|z\|>3, refit | 5,939 | 0.019 | 0.93 | +1.65 | 0.22% |
+
+(Gaussian: 1, 0, 0.27%.) Yes, but almost entirely because the dropped legs
+*are* the tails (the −0.1 and +0.06 ppm shoulders): the control restricted to
+the kept receptors is nearly identical to the refit. Two things keep the
+pooled kurtosis near +1.3 to +1.7: `726_2`'s 11 isolated single-receptor
+spikes (+0.08 to +0.15 ppm; that flight's kurtosis is +8 to +10 under every
+leg selection), and mixing six flights with different residual spreads.
+Per flight, excluding `726_2`, kurtosis goes from +0.5 to +0.9 down to −0.8 to
++0.1 on `726_1`, `728_1` and `728_2`; `805` and `809` were already close to
+Gaussian. No normality-test p-values are quoted: receptors are strongly
+along-track correlated, so the effective sample size is far below n.
+
+### 34.2 Does dropping legs change the residuals elsewhere?
+
+Barely. On the kept receptors (|z|>5 run) each flight's residual moves by
+0.001–0.004 ppm RMS, and almost all of that is a per-flight constant: the
+flight's background offset `bc` re-centres on the remaining receptors (e.g.
+`726_1`: Δbc −0.0032, mean Δresidual +0.0031). The flux-driven part is
+0.0003–0.0011 ppm RMS (2–5% of the residual), with a worst single receptor of
+~0.01 ppm. Flights with nothing dropped (`726_2`, `805`) shift by ~0.001 ppm
+through the shared emission fields. Residual patterns correlate with the
+control at r = 0.998–1.000. The |z|>3 run is the same picture. So the
+dropped legs controlled regional totals that the remaining data cannot see,
+rather than the fit to the rest of the data.
+
+### 34.3 How well are the totals constrained, and by which legs?
+
+Script: `scripts/aggregate_information.py <bundle>`
+(`aggregate_information_<bundle>.csv`, `leg_influence_<bundle>.csv/.png`).
+
+**Method.** For a total T = aᵀx (prior density × cell area over a region and
+category), with the saved `W = Sa Hᵀ` and Cholesky factor of
+`G = H Sa Hᵀ + R`, and `u = Wᵀa`:
+- prior variance `aᵀ Sa a`; posterior variance `aᵀ Sa a − uᵀ G⁻¹ u`;
+- posterior shift `T̂ − T_prior = uᵀ G⁻¹ d = Σᵢ kᵢ dᵢ` (`k = G⁻¹u`), so
+  `kᵢ dᵢ` is receptor *i*'s exact additive contribution; summed by leg;
+- exact leave-one-leg-out by removing that leg's rows/columns of G.
+
+One pass over W (31 GB) is needed per bundle; `prepare()` caches the
+aggregation pieces in `<run>/aggregates_cache.npz`. Validation: posterior
+means reproduce the saved solve to 10⁻¹² Gg/yr; the core-total σ matches
+`report.json` exactly (17.16); and **removing the eight |z|>5 legs from the
+control's factors reproduces the full |z|>5 re-run exactly** (NYC box 99.14,
+core total 561.75, every category to two decimals). A first attempt
+mis-rebuilt G from the stored factor: `cho_factor` leaves junk in the
+unused triangle, so `np.tril` must be applied before `L Lᵀ`.
+
+**Information content (control).**
+
+| Gg CH₄/yr | prior ± σ | posterior ± σ | variance reduction | shift / prior σ |
+|---|---|---|---|---|
+| NYC box total | 149 ± 14.8 | 85 ± 7.8 | **72%** | −4.3 |
+| NYC box wastewater | 47 ± 11.7 | 10 ± 7.4 | 60% | −3.2 |
+| NYC box natural gas | 77 ± 7.9 | 51 ± 6.8 | 26% | −3.2 |
+| core total | 619 ± 21.8 | 561 ± 17.2 | 38% | −2.6 |
+| core landfill | 118 ± 15.3 | 125 ± 14.4 | 11% | +0.4 |
+| core other | 245 ± 1.2 | 245 ± 1.2 | **0%** | 0 |
+
+**Which legs move the NYC box (−64 Gg/yr).** Six legs give half of
+Σ|contribution| and partly cancel: `728_2` leg 0 −20, `726_1` leg 2 +19,
+`726_1` leg 0 −13, `726_1` leg 1 −8, `726_1` leg 3 +8. By flight:
+
+| flight | control | \|z\|>5 dropped |
+|---|---|---|
+| `728_2` | −20 | +1 |
+| `805` | −16 | −20 |
+| `726_2` | −16 | −18 |
+| `728_1` | −8 | −4 |
+| `726_1` | −3 | −7 |
+| `809` | −1 | −2 |
+| **sum** | **−64** | **−50** |
+
+`805` and `726_2`, which lose no legs, each push the NYC box down by 16–20
+Gg/yr in both runs, so the downward correction does not rest on the bad legs.
+Dropping them mainly removes `728_2`'s −20, which is the 85 → 99 change in
+§33.5. Leaving out any single leg moves the NYC box by at most 22 Gg/yr
+(`728_2` leg 0), most by under 5.
+
+### 34.4 Re-solving from saved factors
+
+The bundle stores `W = Sa Hᵀ`, chol(`G`) and `xa`, not the posterior
+covariance itself (480k² ≈ 1.8 TB). That is enough to re-solve exactly, in
+minutes, for anything that keeps H and the prior's structure: dropping
+observations (validated in §34.3), changing R (`G − R_old + R_new`; R is
+rebuilt exactly as `halo_oe.obs_error` does, to 10⁻¹⁰), changing the
+background/data (`d`), and rescaling Sa (globally, or per category via each
+block's share of `H Sa Hᵀ` from W). Changing the prior correlation length,
+category grouping, inventory or transport still needs a full run. Useful
+identities in observation space: posterior residual `z − H x̂ = R G⁻¹ d`;
+reduced χ² (cost at the minimum) `= dᵀ G⁻¹ d / n`.
+
+### 34.5 Re-tuning R
+
+Scripts: `scripts/mdm_retune.py` (`mdm_retune.csv`, `mdm_retune_summary.csv`,
+`mdm_retune.png`), `scripts/mdm_two_component.py`
+(`mdm_two_component.csv`), `scripts/mdm_sa_scale.py` (`mdm_sa_scale.csv`).
+All use the control's factors, on all receptors and with the |z|>5 legs
+removed. At the current settings (0.025 ppm, 1.5 km) they reproduce χ²
+0.757 / 0.465 and the NYC box 84.97 / 99.14 exactly.
+
+**χ² = 1 at the current 1.5 km length.**
+
+| | mdm_stddev | χ² | NYC box | core total | core natural gas |
+|---|---|---|---|---|---|
+| all legs, current | 0.025 | 0.757 | 85.0 ± 7.8 | 561 ± 17 | 156 ± 8 |
+| all legs, χ² = 1 | 0.021 | 1.000 | 78.8 ± 7.2 | 556 ± 17 | 152 ± 8 |
+| drop \|z\|>5, current | 0.025 | 0.465 | 99.1 ± 8.5 | 562 ± 18 | 163 ± 8 |
+| drop \|z\|>5, χ² = 1 | 0.0155 | 1.000 | 84.9 ± 6.7 | 542 ± 16 | 153 ± 8 |
+
+Confirms §33.5: `mdm_stddev = 0.025` was largely there to absorb the bad
+legs. Once re-tuned, the dropped-leg NYC box returns to ~85.
+
+**What the marginal likelihood prefers.**
+1. *Long-range mismatch.* The log-likelihood rises steadily with
+   correlation length, by ~5,800 units from 1.5 to 40 km, levelling off at
+   20–40 km. Given a short-range (1.5 or 3 km) plus a long-range (20 or 40
+   km) term, it sets the short-range term to zero.
+2. *Smaller measurement noise.* R-only tuning leaves χ² at 0.55–0.63 at the
+   likelihood optimum (TUNING.md §4's structure signature). Also varying the
+   measurement σ and a global Sa scale α: the measurement σ drops from 0.01 to
+   0.005 ppm (the grid edge) for ~+1,050 to +1,280 log-likelihood, and χ²
+   reaches 0.96–0.99. Best: measurement σ 0.005, MDM σ 0.022–0.028 at 40 km.
+3. *The Sa scale is weakly identified, and the NYC box hangs on it.*
+
+   | α (Sa scale) | 0.1 | 0.25 | 0.5 | 1 | 1.5 |
+   |---|---|---|---|---|---|
+   | log-likelihood − best (all legs) | −24 | −15 | −9 | −3 | 0 |
+   | NYC box, all legs | 131 | 117 | 103 | 87 | 76 |
+   | NYC box, \|z\|>5 dropped | 129 | 114 | 98 | 81 | 69 |
+
+   The likelihood leans to α ≥ 1 (optimum at the grid edge), but the whole
+   range spans ~25 log-likelihood units against ~1,000 for the measurement σ.
+
+At the best fit (α 1.5), all legs vs |z|>5 dropped: NYC box 76 ± 9.5 vs 69 ±
+9.4, core total 536 ± 20 vs 531 ± 20, core natural gas 150 vs 147. With R
+tuned, the bad legs no longer change the answer (7 Gg/yr, vs 85 → 99 before).
+The NYC box is also steeply sensitive to the MDM magnitude alone: ~40 to
+~120 Gg/yr over mdm_stddev 0.005–0.04 ppm, at every correlation length
+(`mdm_retune.png`).
+
+### 34.6 Residuals under the best-fit error model
+
+Script: `scripts/residuals_best_fit.py` (`residuals_best_fit_maps.png`,
+`residuals_best_fit_distributions.png`, `residuals_best_fit_stats.csv`,
+`residuals_best_fit_legs.csv`). Best fit as above (α 1.5, measurement 0.005,
+MDM 0.0275 at 40 km). Validation: `R G⁻¹ d` reproduces the control's saved
+residuals to 2×10⁻¹⁵ ppm; χ² 0.963 as in the sweep.
+
+**Raw residuals barely change.** RMS 0.0251 → 0.0266 ppm; on each flight the
+best-fit residuals are the control's shifted by a near-constant (+0.013 on
+`728_1`/`728_2`, −0.009 on `809`): the 40 km term behaves like a per-flight
+offset and takes over part of `bc`'s job. The bad legs are still there
+(`726_1` leg 2: +0.049 vs +0.045 ppm); they drop from 23 to 3 of 52 legs with
+|z| > 3 only because the new R expects leg-scale errors of that size (z 19 →
+4.4). (The control's count here is higher than §24's 14 because §24 used an
+exponential kernel; this uses the pipeline's spherical R.)
+
+**Whitened innovations** `L⁻¹ d` (`G = L Lᵀ`, receptors in track order), which
+are iid N(0, 1) if the error model is right:
+
+| | control | best fit | ideal |
+|---|---|---|---|
+| sd | 0.86 | 0.98 | 1 |
+| lag-1 autocorrelation along track | 0.86–0.95 | 0.18–0.67 | 0 |
+| excess kurtosis | +1.4 | +5.2 | 0 |
+| beyond 3σ | 0.36% | 1.3% | 0.27% |
+
+The best fit gets the large-scale structure and overall scale nearly right
+(residual autocorrelation remains on `805` 0.67, `726_1` 0.53, `728_1`
+0.50), but with the short-range term gone and the measurement σ halved, sharp
+receptor-scale excursions become 5–8σ outliers: `805` worst (4% beyond 3σ,
+kurtosis +6.4; likely the §13–15 point-source events), then `728_2` (+6.3)
+and `726_2` (+6.7, its spikes).
+
+### 34.7 Verdict
+
+- Without the bad legs the residuals are close to Gaussian per flight, but
+  only because the legs are the tails; the refit barely changes the rest.
+- The NYC-box downward correction is real and spread across flights: `805`
+  and `726_2`, which lose no legs, each supply 16–20 of it. 72% of its prior
+  variance is removed. `other` gets no information at all.
+- The current R is mis-specified in shape and size: the data prefer a
+  long-range (20–40 km) mismatch and half the measurement σ. No single
+  correlated-Gaussian R fits both the leg-scale structure and the sharp
+  excursions; a long-range term plus explicit handling of the excursions
+  (flagging the plume events, or heavier-tailed errors) is the next model to
+  try.
+- Re-tuning R removes the bad legs' influence on the totals, but moves the
+  NYC box's dependence onto the prior-covariance scale, which the data barely
+  constrain: 69–131 Gg/yr across α = 0.1–1.5. Together with §33.6 (40–100
+  across priors and correlation lengths), the NYC box is below M3T's 149 in
+  every test, but its value is not determined by these data alone.
+
+**Next steps.** (1) Extend the sweep past its grid edges (measurement σ <
+0.005, α > 1.5). (2) Put the tuned R (`measurement_stddev = 0.005`,
+`mdm_stddev ≈ 0.025`, `mdm_correlation_length_km = 40`) into a real run for
+full posterior maps and an end-to-end check. (3) Tune the Sa scale per
+category (one pass over W) rather than globally. (4) Model the sharp
+excursions explicitly before trusting the tuned R's posterior σ.
