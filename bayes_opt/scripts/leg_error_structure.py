@@ -14,6 +14,8 @@ with its parameters fitted by maximum marginal likelihood (Nelder-Mead on log σ
   M3  meas + MDM(1.5 km) + leg offset + leg trend
   M4  M3 + MDM(40 km)
   M5  M4 with the prior-covariance scale α also free
+  M6  meas + leg offset + MDM(40 km), no trend (trends absorb flux gradients)
+  M7  M6 with α free
 
 Reported per model: ΔlogL, AIC/BIC, reduced χ², whitened-innovation lag-1
 autocorrelation / kurtosis / beyond-3σ, legs with |z|>3 under the model's own
@@ -55,11 +57,27 @@ MODELS = {
     "M3 +leg offset+trend": ["meas", "a", "leg", "trend"],
     "M4 +leg+trend+MDM40": ["meas", "a", "leg", "trend", "b"],
     "M5 M4 + α free": ["meas", "a", "leg", "trend", "b", "alpha"],
+    "M6 meas+leg+MDM40": ["meas", "leg", "b"],
+    "M7 M6 + α free": ["meas", "leg", "b", "alpha"],
 }
 START = dict(meas=0.008, a=0.015, b=0.02, leg=0.015, trend=0.01, alpha=1.0)
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--models", default=None,
+                    help="comma-separated model ids to fit (e.g. M0,M2,M6,M7); M2 is the "
+                         "flux-gradient baseline and is added if missing")
+    args = ap.parse_args()
+    models = MODELS
+    tag = ""
+    if args.models:
+        want = [m.strip() for m in args.models.split(",")]
+        if "M2" not in want:
+            want.append("M2")
+        models = {k: v for k, v in MODELS.items() if k.split()[0] in want}
+        tag = "_" + "".join(sorted(k.split()[0] for k in models))
     os.makedirs(OUT, exist_ok=True)
     S = FactorSolver(CONTROL)
     assert S.used.all()
@@ -98,9 +116,9 @@ def main():
 
     rows, fits = [], {}
     ref_ll = None
-    for label, names in MODELS.items():
+    for label, names in models.items():
         x0 = np.log([START[k] for k in names])
-        if fits:  # warm-start from the best nested model already fitted
+        if fits:  # warm-start from the best model already fitted
             prev = max(fits.values(), key=lambda f: f["ll"])
             x0 = np.log([prev["p"].get(k, START[k]) for k in names])
         r = minimize(nll, x0, args=(names,), method="Nelder-Mead",
@@ -153,7 +171,7 @@ def main():
               + " ".join(f"{k}={v:.4f}" for k, v in p.items()), flush=True)
 
     tab = pd.DataFrame(rows)
-    tab.to_csv(f"{OUT}/leg_error_structure.csv", index=False)
+    tab.to_csv(f"{OUT}/leg_error_structure{tag}.csv", index=False)
     pd.set_option("display.width", 220)
     print("\n" + tab[["model", "n_params", "d_loglik", "AIC", "BIC", "chi2", "dofs", "lag1_mean",
                       "white_kurt", "white_gt3", "legs_z_gt3", "joint_leg_offset_rms",
@@ -182,7 +200,7 @@ def main():
     jl = [dict(flight=S.view.flight_ids[k // 1000], leg=int(k % 1000), n=int(B[:, j].sum()),
                **{f"joint_offset:{lab}": f["joint"][j] for lab, f in fits.items() if "joint" in f})
           for j, k in enumerate(legs)]
-    pd.DataFrame(jl).to_csv(f"{OUT}/leg_offsets_joint.csv", index=False)
+    pd.DataFrame(jl).to_csv(f"{OUT}/leg_offsets_joint{tag}.csv", index=False)
 
     # figure: ΔlogL by model, and NYC box / core NG by model
     fig, axs = plt.subplots(1, 3, figsize=(17, 4.6), constrained_layout=True)
@@ -198,7 +216,7 @@ def main():
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
         ax.tick_params(colors=INK2, labelsize=8); ax.grid(axis="x", color=GRID, lw=0.6); ax.set_axisbelow(True)
-    fig.savefig(f"{OUT}/leg_error_structure.png", dpi=140)
+    fig.savefig(f"{OUT}/leg_error_structure{tag}.png", dpi=140)
     print(f"\nbest model: {best}; wrote {OUT}/")
 
 
