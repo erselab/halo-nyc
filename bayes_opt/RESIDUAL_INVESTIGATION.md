@@ -3580,8 +3580,15 @@ and `726_2` (+6.7, its spikes).
   every test, but its value is not determined by these data alone.
 
 **Next steps.** (1) Extend the sweep past its grid edges (measurement σ <
-0.005, α > 1.5). (2) Put the tuned R (`measurement_stddev = 0.005`,
-`mdm_stddev ≈ 0.025`, `mdm_correlation_length_km = 40`) into a real run for
-full posterior maps and an end-to-end check. (3) Tune the Sa scale per
+0.005, α > 1.5). (2) If posterior maps are wanted before the settings are
+final, write them from the factors (mean `xa + W G⁻¹ d`; per-cell σ from one
+chunked pass over W) rather than re-running: the factor-based re-solve is
+exact (§34.3–34.4), so a real run adds no new numbers. Do one real run only
+once the settings are settled, as the documented production setting; it also
+checks the config mapping. Note that the sweep scaled the *whole* `H Sa Hᵀ`
+by α, so reproducing it needs `[category_uncertainty] default`,
+`[offset] stddev` and `[buffer] stddev` all scaled by √α (not
+`category_uncertainty` alone), plus `measurement_stddev = 0.005`,
+`mdm_stddev ≈ 0.025`, `mdm_correlation_length_km = 40`. (3) Tune the Sa scale per
 category (one pass over W) rather than globally. (4) Model the sharp
 excursions explicitly before trusting the tuned R's posterior σ.

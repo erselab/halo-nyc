@@ -6,25 +6,17 @@ gives, by Woodbury, posterior cov (I/s^2 + F' G^-1 F)^-1 and mean
 import sys, json, zipfile, numpy as np, netCDF4
 import scipy.sparse as sp, scipy.sparse.linalg as spla
 from scipy.linalg import cho_solve, solve_triangular
+import os as _os
+sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+import halo_oe  # noqa: F401
+from halo_oe.posthoc import npz_member
 
 run = sys.argv[1]
 z = zipfile.ZipFile(f"{run}/factors.npz")
 
 def member(name, mmap=False):
-    info = z.getinfo(name)
-    if not mmap:
-        return np.load(z.open(name))
-    with z.open(name) as fh:
-        version = np.lib.format.read_magic(fh)
-        shape, fortran, dtype = (np.lib.format.read_array_header_1_0 if version == (1, 0) else np.lib.format.read_array_header_2_0)(fh)
-        hdr = fh.tell()
-    off = info.header_offset + 30 + len(info.filename.encode()) + len(info.extra) + hdr
-    # local header extra may differ from central; read it
-    with open(z.filename, "rb") as f:
-        f.seek(info.header_offset + 26); n, m = (int(v) for v in np.frombuffer(f.read(4), "<u2"))
-    off = info.header_offset + 30 + n + m + hdr
-    return np.memmap(z.filename, dtype=dtype, mode="r", offset=off, shape=shape,
-                     order="F" if fortran else "C")
+    return npz_member(f"{run}/factors.npz", name, mmap=mmap)
+
 
 lay = json.load(open(f"{run}/layout.json"))
 blocks = lay["blocks"]; sablk = lay["posterior"]["Sa"]["blocks"]
