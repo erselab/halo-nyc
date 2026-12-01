@@ -29,7 +29,6 @@ import sys
 import numpy as np
 import pandas as pd
 from scipy import stats
-from scipy.linalg import cho_factor, cho_solve, solve_triangular
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -37,11 +36,12 @@ from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import aggregate_information as AI  # noqa: E402
-import mdm_retune as MR  # noqa: E402
+sys.path.insert(0, os.path.dirname(HERE))
+import halo_oe  # noqa: F401,E402
+from halo_oe.posthoc import FactorSolver  # noqa: E402
 import plot_dropped_legs as PD  # noqa: E402
-from halo_oe.obs_error import build_obs_error_covariance  # noqa: E402
 
+CONTROL = "runs/inv_m3t_6flight"
 OUT = "figures/exclude_legs"
 BEST = dict(alpha=1.5, meas=0.005, mdm=0.0275, corr=40.0)
 DIV = LinearSegmentedColormap.from_list("div", ["#1757ac", "#84b9f3", "#efefef", "#f39a9a", "#b52b2c"])
@@ -60,32 +60,17 @@ def style(ax):
 
 
 def main():
-    P = AI.prepare(AI.CONTROL)
-    b, d = P["b"], P["d"]
-    Lt = np.tril(P["L"]); G_old = Lt @ Lt.T
-    lat = np.asarray(b.receptors["receptor_lat"], float)
-    lon = np.asarray(b.receptors["receptor_lon"], float)
-    fl = b.receptors["receptor_flight"].astype(int)
-    R_old = np.zeros_like(G_old)
-    for f in np.unique(fl):
-        m = np.flatnonzero(fl == f)
-        R_old[np.ix_(m, m)] = build_obs_error_covariance(lat[m], lon[m], b.cfg).matrix.toarray()
-    HSH = G_old - R_old
-
-    # control: residual = R G⁻¹ d, validated against the saved bundle
-    r_ctl = R_old @ cho_solve((Lt, True), d)
+    S = FactorSolver(CONTROL)
+    b, d = S.view, S.d
+    assert S.used.all()
+    R_old = S.R0
+    ctl = S.solve(residuals=True)
+    r_ctl, w_ctl = ctl.residual, ctl.whitened
     print(f"check: R G⁻¹ d vs saved control residual, max |diff| {np.abs(r_ctl - b.resid).max():.2e} ppm")
-    w_ctl = solve_triangular(Lt, d, lower=True)
-    del Lt, G_old
-
-    # best fit
-    C40 = MR.corr_matrix(lat, lon, fl, BEST["corr"])
-    R_new = BEST["meas"] ** 2 * np.eye(d.size) + BEST["mdm"] ** 2 * C40
-    G_new = BEST["alpha"] * HSH + R_new
-    cf = cho_factor(G_new, lower=True)
-    r_best = R_new @ cho_solve(cf, d)
-    w_best = solve_triangular(np.tril(cf[0]), d, lower=True)
-    print(f"best fit: reduced χ² = {d @ cho_solve(cf, d) / d.size:.3f} (expected ≈ 0.963)")
+    R_new = BEST["meas"] ** 2 * np.eye(S.n) + BEST["mdm"] ** 2 * S.mdm_correlation(BEST["corr"])
+    best = S.solve(alpha=BEST["alpha"], R=R_new, residuals=True)
+    r_best, w_best = best.residual, best.whitened
+    print(f"best fit: reduced χ² = {best.chi2:.3f} (expected ≈ 0.963), DOFS {best.dofs:.2f}")
 
     # per-flight stats; receptors are stored in track order within each flight?
     rows = []

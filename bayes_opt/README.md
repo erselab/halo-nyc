@@ -244,6 +244,7 @@ path so `import halo_oe` works from any working directory.
 | `buffer.py` | coarse out-of-core buffer super-cells (`coarse` tiling or `mask` label field) |
 | `flux.py` | integrate scalars × prior × cell-area → totals with uncertainty (`linear_estimate`) |
 | `io_bundle.py` | save/reload a complete inversion (prior+posterior, observations, factors) for post-hoc analysis |
+| `posthoc.py` | exact re-solves from a bundle's factors (new R, prior-covariance scale, dropped receptors), derived bundles, regional-total information content and per-leg influence |
 | `diagnostics.py` | out-of-core sensitivity (whether a buffer is needed) + core-sizing (how big the core should be) |
 
 `run_halo.py` (top level) is the CLI: single run, `--inventory`,
@@ -253,7 +254,7 @@ path so `import halo_oe` works from any working directory.
 `saved_bundle_analysis.ipynb` (post-hoc bundle reader). `tests/` holds the
 synthetic unit tests (`test_flux`, `test_background`, `test_decomposition`,
 `test_obs_error`, `test_multiflight`, `test_buffer`, `test_buffer_pipeline`,
-`test_io_bundle`, `test_diagnostics`).
+`test_io_bundle`, `test_diagnostics`, `test_posthoc`).
 
 ---
 
@@ -392,6 +393,41 @@ straight into the `flux` / `decomposition` helpers, so you can re-aggregate,
 re-attribute by prior variance, or re-group categories with no re-solve. Bundles
 are git-ignored (`*.npz`, `runs/`, `*_bundle/`) — keep them off GitHub.
 
+### Re-solving from a bundle without the Jacobians (`halo_oe.posthoc`)
+
+The saved factors (`W = Sa Hᵀ`, chol of `G = H Sa Hᵀ + R`, `xa`) plus the
+innovation `d = z − H xa` in `fields.nc` are enough to re-solve *exactly*, in
+minutes, for anything that keeps H and the prior's structure: a new
+observation-error R (`[observations]`), a global prior-covariance scale α, or
+dropped receptors (e.g. `exclude_legs`). Changing the prior correlation length,
+category grouping, inventory or transport still needs a full run.
+
+```bash
+# write a complete new bundle (factors, fields, posterior.nc, report, config)
+python scripts/derive_bundle.py runs/inv_m3t_6flight runs/m3t_bestR_6flight --alpha 1.5 \
+    --set observations.measurement_stddev=0.005 --set observations.mdm_stddev=0.0275 \
+    --set observations.mdm_correlation_length_km=40
+python run_halo.py --plot-only runs/m3t_bestR_6flight      # every plot/tool works on it
+```
+
+The derived `config.ini` holds the equivalent settings for a real run (α applied
+as √α to `[category_uncertainty]`, `[offset] stddev` and `[buffer] stddev`), plus a
+`[derived]` provenance section. W is streamed, never loaded whole (~35 GB peak for
+the 6-flight bundle, ~5 min). For sweeps, use the solver directly:
+
+```python
+from halo_oe.posthoc import FactorSolver
+S = FactorSolver("runs/inv_m3t_6flight")
+ag = S.aggregates()                       # regional/category totals (one cached W pass)
+sol = S.solve(alpha=1.5, R=S.R(measurement_stddev=0.005, mdm_stddev=0.0275,
+                                 mdm_correlation_length_km=40),
+              keep=~S.leg_mask({"20230728_2": [0, 1]}), aggregates=ag, residuals=True)
+sol.chi2, sol.loglik, sol.dofs, sol.mean, sol.sd, sol.residual, sol.whitened
+S.leg_influence(ag)                       # per-leg contributions + leave-one-leg-out
+```
+
+`tests/test_posthoc.py` checks that each of these equals a real re-run.
+
 ## The walkthrough notebook (`halo_inversion_walkthrough.ipynb`)
 
 A 12-step, runnable tour of one inversion, each stage exposed for inspection.
@@ -446,6 +482,7 @@ python tests/test_background.py
 python tests/test_decomposition.py
 python tests/test_obs_error.py
 python tests/test_multiflight.py
+python tests/test_posthoc.py
 ```
 
 Key invariants checked: the background fit recovers a plane under a synthetic

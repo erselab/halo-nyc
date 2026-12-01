@@ -51,19 +51,8 @@ VLIM = 0.08  # ppm, symmetric colour limit
 def leg_ids(b, fid):
     """detect_legs ids for this flight's receptors (bundle order) + elapsed time."""
     fm = b.flight_mask(fid)
-    lat = b.receptors["receptor_lat"][fm]
-    lon = b.receptors["receptor_lon"][fm]
-    t = IC._load_receptor_time(fid, IC.FLIGHT_DATA_DIR, lat, lon)
-    o = np.argsort(t, kind="stable")
-    cfg = b.cfg
-    ids_sorted = IC.detect_legs(
-        lat[o], lon[o], np.asarray(t)[o],
-        gap_seconds=cfg.get_float("background", "leg_gap_seconds", default=8.0),
-        min_leg_size=int(cfg.get_float("background", "leg_min_size", default=10)),
-        axis_deg=cfg.get_float("background", "leg_axis_deg", default=45.0))
-    ids = np.empty(fm.sum(), dtype=int)
-    ids[o] = ids_sorted
-    return fm, lat, lon, np.asarray(t), ids
+    ids, t = b.legs(IC.FLIGHT_DATA_DIR)
+    return fm, b.receptors["receptor_lat"][fm], b.receptors["receptor_lon"][fm], t[fm], ids[fm]
 
 
 def style(ax):
