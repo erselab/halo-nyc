@@ -24,9 +24,9 @@ read it first, then use the sections as the evidence trail behind it.
 |---|---|---|
 | `726_1` | hotspot explained; dip open | hotspot = prior-shape misallocation (§5); dip = unexplained, footprint-shape ruled out (§7.4) |
 | `726_2` | explained | leg-offset background correction (§2.2/§3) |
-| `728_1` | open | broad correlation-length-limited gradient (§5); next step is comparing inventories (§26.1) |
-| `728_2` | open | broad correlation-length-limited gradient, a Long Island sub-cluster; three explanations tested and ruled out (§22) |
-| `805` | open | leg-to-leg banding; background modeling exhausted (§12); footprint-resolution ruled out (§20); land/water contrast present but doesn't close it (§28); one of the two larger HRRR-vs-HALO boundary-layer-depth mismatches at receptor resolution (§30.3, corrected from an earlier single-point read that had this backwards); by far the most light-and-erratic modeled wind of the six flights (§31), the most promising open lead |
+| `728_1` | open | broad correlation-length-limited gradient (§5); inventory comparison done (§33.2): residual unchanged under EDGAR/EPA, so not a missing prior source |
+| `728_2` | open, partially improved | broad correlation-length-limited gradient, a Long Island sub-cluster; three explanations tested and ruled out (§22); excluding water-affected footprints from the flux fit is the first real *intervention* (not just a correlation) to show a genuine effect on any open flight — RMS −22% (§32.3) |
+| `805` | open | leg-to-leg banding; background modeling exhausted (§12); footprint-resolution ruled out (§20); land/water contrast present but doesn't close it (§28); one of the two larger HRRR-vs-HALO boundary-layer-depth mismatches at receptor resolution (§30.3, corrected from an earlier single-point read that had this backwards); by far the most light-and-erratic modeled wind of the six flights (§31); excluding its water-affected footprints (nearly half its receptors) left it unchanged/slightly worse (§32.3) — a real negative result ruling water-affected transport out as its driver, sharpening §31's wind-instability lead as the most promising remaining one |
 | `809` | explained | footprint-shape/resolution error — genuinely broader intrinsic footprint decay length (§20), now linked to a real mechanism: the deepest boundary layer of the 6 flights, correlating with footprint breadth across all 6 (§29.4), the largest HRRR-vs-HALO depth bias even after correcting to receptor resolution (§30.3), real sub-hourly boundary-layer swings HRRR's hourly cadence cannot represent (§30.2), and the one flight that breaks the SW/NE spatial bias gradient every other flight shares (§30.4) — three independent axes on which `809` is a distinct meteorological regime, not an extreme point on a shared spectrum |
 
 Two candidate explanations remain live for the flights still open
@@ -287,6 +287,9 @@ finding needs independent verification before being reported:
   all four categories** — the same "no degrees of freedom to produce signal
   with" signature as `728_1`'s residual, and a candidate for the same
   alternative-inventory comparison recommended there (§26.1).
+  **[Corrected in §33.1: re-checked against the saved prior fields, this
+  cluster has substantial prior mass within 5 km (natural_gas, wastewater,
+  other; 0 of 104 cells empty), as do the `805`/`809` clusters below.]**
 
 - **`20230805`, `20230809`**: the dominant pattern here is visually
   different from `726_1`/`728_1`/`728_2` — not one or two broad gradients,
@@ -1865,10 +1868,34 @@ diagnostic/flagging tool — not worth wiring into automatic rejection.
     effects, same investigation, needing different levels of scrutiny to
     detect, discovered only because both were checked past the first
     (null-looking) pass rather than accepting either result at face value.
+29. §32 is this investigation's first case of an actual re-solve
+    confirming (for `728_2`) and simultaneously complicating (for `728_1`)
+    a same-strength statistical finding from §30.5 — a reminder that a
+    correlation and an intervention answer genuinely different questions,
+    not that one is a formality once the other exists. It's also this
+    document's clearest example yet of a negative result being exactly as
+    useful as a positive one in the same experiment: `805` getting no
+    better (arguably slightly worse) after losing nearly half its
+    receptors — the largest exclusion of any flight, precisely because it
+    has the most water-affected footprint of the six — rules out a whole
+    candidate mechanism for `805` about as cleanly as a real experiment
+    can, redirecting effort toward §31's wind-instability lead instead of
+    leaving `805` sitting on an untested, plausible-sounding idea
+    indefinitely. Separately: the `NotImplementedError` this experiment
+    surfaced in the shared `goe` library's `BlockDiagonalCovariance` was
+    latent through every multi-flight run in this entire investigation —
+    it just never happened to be exercised, because nothing before this
+    section ever combined a large `pre_mask` exclusion with a correlated,
+    multi-flight `R`. Running an actually novel *kind* of experiment, not
+    just a novel parameter value, is what surfaces this category of bug;
+    worth remembering the next time a new experiment idea seems like it
+    should trivially reuse existing, well-tested machinery.
 
 ## 26. Suggestions for future analysis
 
-1. **`728_1`'s and `728_2`'s zero-prior-mass clusters:** with zero prior mass
+1. ~~`728_1`'s and `728_2`'s zero-prior-mass clusters~~ **Done, §33 — the
+   zero-mass premise did not hold (§33.1) and EDGAR/EPA leave the residual
+   unchanged (§33.2).** Original item: with zero prior mass
    at either residual location in every category, the next step is
    `run_halo.py --compare` against the alternative inventories (EPA,
    Pittsburgh) — if another inventory *does* place mass at either location,
@@ -2058,20 +2085,19 @@ diagnostic/flagging tool — not worth wiring into automatic rejection.
     That remains completely untouched for every flight, and is now the
     most direct remaining path to (c) rather than another indirect
     meteorological angle.
-18. **Check whether `728_1`/`728_2`'s specific open residual locations (§9)
-    coincide with their highest-footprint-water-fraction receptors.**
-    §30.6 found a real, threshold-like effect of footprint water fraction
-    on the post-fit residual, concentrated above roughly the top quartile
-    of footprint water fraction and statistically significant specifically
-    for `728_1`/`728_2` (§30.5's majority-water-vs-land table) — but this
-    was tested against the *whole-flight* residual, not against those two
-    flights' own already-identified broad-gradient clusters (§5, §9). If
-    the high-water-fraction receptors driving this effect spatially
-    overlap those clusters, that would be a much stronger, spatially
-    specific result than the current whole-flight statistical one; if they
-    don't overlap, the effect is real but unrelated to this document's
-    original motivating residuals for those two flights, and would need
-    its own explanation for what it *is* connected to.
+18. ~~Check whether `728_1`/`728_2`'s specific open residual locations (§9)
+    coincide with their highest-footprint-water-fraction receptors~~
+    **Partially done, §32 — tested as an actual re-solve, not just a
+    spatial-overlap check, and the two flights diverged.** Excluding
+    water-affected footprints from the flux fit gave `728_2` a real ~22%
+    RMS improvement but left `728_1` essentially unchanged despite losing
+    32% of its receptors — so §30.5's statistically indistinguishable
+    finding for both flights does not mean a shared fix. Still open: the
+    original spatial-overlap question (does `728_2`'s specific improvement
+    trace to its already-identified broad-gradient cluster locations
+    specifically, §5/§9, or is the whole-flight RMS gain more diffuse than
+    that) has not been checked directly — worth doing before treating
+    `728_2` as understood rather than just improved.
 
 ## 27. Configuration reference
 
@@ -2112,6 +2138,21 @@ new finding — a map of the ones already made.
   (~6–10% of legs, real but doesn't explain this investigation's
   motivating flights). Never turned on in a real multi-flight run — still
   open (§26.3).
+- `flag_water_footprint = false` (default/off), `water_footprint_threshold
+  = 0.20`, `water_mask_path = scratch_hrrr/jacobian_grid_water_mask.npy`:
+  new production feature (§32) excluding receptors whose footprint-
+  weighted water fraction exceeds the threshold from the flux fit only
+  (background estimation still sees them). Turned on and tested in a real
+  multi-flight run (§32, the first time either exclusion mechanism has
+  been) — a real ~22% RMS improvement for `728_2`, no effect on `728_1`,
+  no benefit (mild harm) for `805`. Left off by default: helps one of
+  three open flights, not the others, so a blanket default would trade
+  `728_2`'s gain for no clear benefit elsewhere.
+- `exclude_legs = ` (empty/off): comma-separated `fid:leg` list (e.g.
+  `20230726_1:2, 20230728_2:0`) of whole survey legs to drop from the flux
+  fit only, numbered by `detect_legs` exactly as in the §24 leg-mean z-test;
+  background estimation still sees them. Same `pre_mask` route as the two
+  flags above. Used for §33.5's bad-leg sensitivity runs; off by default.
 
 **`[category_spatial]`** — prior spatial correlation length (§5, §14, §15)
 - `default = 0`, `natural_gas = 5`, `combustion = 5` (km): sets the hard
@@ -2910,3 +2951,419 @@ against `805`'s specific residual locations, is a candidate alongside
 boundary-layer depth (§30.3), not in place of it" — still an indirect
 proxy for hypothesis (c), not a direct test of the column data, which
 remains completely untouched.
+
+## 32. A real experiment: excluding water-affected footprints from the flux fit
+
+§30.5/§30.6 found a real, threshold-like effect of footprint water fraction
+on the post-fit residual, concentrated above roughly the top quartile and
+significant specifically for `728_1`/`728_2`. That's a statistical
+correlation from re-analyzing existing bundles — this section tests it as
+an actual intervention: re-solve the joint 6-flight inversion with
+water-affected receptors hard-excluded from the flux-fitting constraint,
+while still letting them inform the background estimate (the working
+hypothesis, per this section's motivation, is that STILT/HRRR transport is
+what's biased for these receptors, not the observations themselves — so
+the exclusion should apply to the flux fit specifically, not upstream of
+it). Run at both the current `mdm_correlation_length_km` (1.5km) and the
+empirically-motivated alternative (2.25km, §14b/§15) to see whether the
+two interact.
+
+### 32.1 A new production feature, built on an existing exclusion mechanism
+
+**Implementation.** `halo_oe/background.py` gains
+`flag_water_affected_footprints(jacobian_file, config)`, architecturally
+identical to §8's `flag_footprint_discontinuities`: a per-receptor boolean
+mask, computed by streaming the full Jacobian once
+(`JacobianFile.receptor_column_sums`, the same footprint-sensitivity-
+weighted construction as §30.5) against a precomputed land/water mask on
+the Jacobian's native ~1666×1666 grid (`scripts/build_jacobian_water_mask.py`,
+cached at `scratch_hrrr/jacobian_grid_water_mask.npy` — built once from
+HRRR's static `LAND` field; all 6 flights share an identical Jacobian grid,
+verified directly). Controlled by `[background] flag_water_footprint`
+(default `False`) and `water_footprint_threshold` (default `0.20`).
+`halo_oe/pipeline.py`'s `load_context` ORs this into the same
+`discontinuity_mask` passed as `pre_mask` to `_solve_with_qc` — which
+`_solve_with_qc` applies via `subset_observations` **after** background
+subtraction (`receptor_background`) has already run on every receptor, so
+this is a hard exclusion from the flux constraint specifically, exactly as
+motivated: background estimation sees every receptor, the flux solve does
+not see the water-affected ones.
+
+**A genuine, previously-latent bug in the shared `goe` library surfaced
+and was fixed.** The first attempt failed inside `subset_observations`
+with `NotImplementedError` from `BlockDiagonalCovariance.subset()` — never
+implemented, because nothing before this experiment had ever exercised a
+large `pre_mask` drop under a multi-flight (`BlockDiagonalCovariance`),
+spatially-correlated (`SparseCovariance`, from `error_model = components`)
+observation-error covariance; `flag_footprint_discontinuities` has never
+been turned on in a real multi-flight run (§26.3, still true — this is a
+different flag). Fixed in `goe/covariance.py`: `BlockDiagonalCovariance.subset`
+now splits global kept-indices into each block's own local range and
+delegates to that block's own (already-implemented) `subset`, preserving
+one sub-block per flight (empty if a flight loses every one of its
+indices, not dropped). A real fix to shared, reusable infrastructure, not
+a workaround specific to this experiment.
+
+### 32.2 Results: category scale factors move toward the prior; χ² drops further from 1
+
+**Method** (`run_halo.py runs/legtest_legoffset_6flight/config.ini --set
+background.flag_water_footprint=true --set
+background.water_footprint_threshold=0.20 --set
+observations.mdm_correlation_length_km={1.5,2.25} --save
+water_excl_20pct_mdm{1.5,2.25}km`, run locally — `jacobian.dir` and
+`background.flight_data_dir` overridden to local paths;
+`background.flight_data_dir` specifically must point at
+`scratch_flight_data_1000m/`, the single-naming-convention subset used
+throughout this investigation, not the raw `flight_data/` directory, which
+has multiple files per flight and raises an ambiguous-match error).
+2,219 of 8,078 receptors excluded (27.5%) — consistent with §30.6's binned
+distribution, where roughly the top 2 of 8 equal-count water-fraction bins
+sit above 20%.
+
+| category | baseline (1.5km, no excl.) | water-excl., 1.5km | water-excl., 2.25km |
+|---|---|---|---|
+| `natural_gas` | 0.857 | 0.896 | 0.909 |
+| `landfill` | 1.055 | 0.983 | 0.985 |
+| `wastewater` | 0.482 | 0.585 | 0.611 |
+| `other` | 1.000 | 1.000 | 1.000 |
+| `total` | 0.907 | 0.917 | 0.924 |
+| reduced χ² | 0.757 | 0.704 | 0.557 |
+
+Every category moves toward the prior with the exclusion — `landfill`
+most dramatically (1.055→0.983, landing almost exactly on 1.0). The
+correlation-length change (1.5→2.25km) barely matters on top of that,
+consistent with §23's earlier finding using the unmodified receptor set.
+Reduced χ² moves *further* from 1, not toward it — expected, not
+concerning: the current error model (`mdm_stddev` etc.) was tuned
+including the water-affected receptors (§1), so removing ~2,200 of them
+leaves a smaller aggregate mismatch than that R accounts for. If this
+exclusion were adopted as a production default, R would need re-tuning
+against the reduced receptor set; this isn't evidence against the
+exclusion itself.
+
+### 32.3 Per-flight RMS: a real, flight-specific effect exactly where predicted — and a useful negative result for `805`
+
+| flight | baseline RMS (n) | water-excl. RMS (n), both correlation lengths | change |
+|---|---|---|---|
+| `726_1` | 0.0288 (1271) | 0.0297–0.0298 (1098) | ~unchanged |
+| `726_2` | 0.0188 (1203) | 0.0178 (925) | modest improvement |
+| `728_1` | 0.0341 (1138) | 0.0347 (777) | ~unchanged |
+| **`728_2`** | **0.0309 (1347)** | **0.0242 (870)** | **real improvement, −22%** |
+| `805` | 0.0156 (1530) | 0.0165 (786) | slightly worse, despite losing ~49% of receptors |
+| `809` | 0.0198 (1589) | 0.0199 (1403) | ~unchanged |
+
+Plots: `figures/legtest_legoffset_6flight_residuals_map.png` (baseline,
+all 6 flights) vs. `figures/water_excl_20pct_mdm1.5km_residuals_map.png`
+and `..._mdm2.25km_residuals_map.png` (post-exclusion); flux totals in the
+equivalent `*_flux_totals.png` files.
+
+**`728_2` is the one flight where this clearly helps** — a genuine ~22%
+RMS reduction, the first *intervention* (not just a correlation) to show a
+real effect on any of this investigation's three still-open flights.
+Directly corroborates §30.5's majority-water-vs-land finding
+(`728_2`: diff `-0.0095` ppm, `p=0.044`) with an actual re-solved result.
+
+**`728_1` does not improve, despite showing the same significant effect in
+§30.5** (`diff=-0.0117`, `p=0.0007`) **and losing 32% of its receptors.**
+Two flights with statistically indistinguishable footprint-water findings
+in §30.5 diverge once actually re-solved — the same "don't assume a shared
+diagnostic signature means a shared cause or a shared fix" lesson as
+§25.19 (§20's Phase 1/2/3 split for `809`/`805`), now demonstrated by an
+actual intervention rather than another diagnostic.
+
+**`805` gets slightly worse, despite losing by far the largest share of
+its receptors (~49% — the highest mean footprint water fraction of any
+flight, §30.5's own numbers, 20.4%).** This is a genuinely useful negative
+result: if `805`'s open residual were substantially driven by
+water-affected transport bias, removing nearly half its data specifically
+because it's the most water-affected flight should have helped, not left
+it unchanged or worse. It reinforces, with a real re-solve rather than
+another correlation, what §31's light-and-erratic-wind finding and §30.3's
+receptor-resolution HPBL check already suggested: `805`'s problem is not
+primarily about water-affected footprints, and is most likely connected
+instead to its uniquely unsteady modeled wind field (§31) or hypothesis
+(c) (still completely untested directly).
+
+**`726_1`, `726_2`, `809` are essentially unaffected either way** — for
+`726_2` and `809` (already-explained flights) this is an expected,
+harmless null; for `726_1` (partially explained — hotspot resolved, dip
+open) it adds no new information either way.
+
+**Correlation-length interaction: none worth acting on.** RMS values are
+identical to 4 decimal places between the 1.5km and 2.25km water-excluded
+runs, for every flight — the two knobs don't interact meaningfully; each
+should be evaluated on its own merits (this section for the exclusion,
+§14b/§15/§23 for the correlation length).
+
+### 32.4 Verdict
+
+A real, small, flight-specific effect, exactly where §30.5/§30.6's
+statistical finding predicted one (`728_2`), not where a naive reading of
+"exclude water, expect improvement everywhere" would predict (`728_1`
+unchanged, `805` worse) — the kind of outcome that argues the underlying
+finding is genuine rather than a broad, unspecific artifact. Worth keeping
+`flag_water_footprint` as an available, documented, off-by-default
+production option rather than promoting it to the default configuration:
+it helps one of three still-open flights meaningfully, does nothing for
+another, and is mildly counterproductive for the third, so a blanket
+default would trade one flight's improvement for no clear net gain
+elsewhere. The clearest concrete next step this section adds to §26: check
+whether `728_2`'s specific open residual locations (§9) sit among its
+excluded (high-water-footprint) receptors specifically — if so, this
+becomes a spatially localized fix candidate for that flight, not just a
+whole-flight RMS number.
+
+## 33. Prior sensitivity: alternative inventories, prior correlation length, category scalars, and dropping the persistent bad legs (2026-11-30 – 2026-12-01)
+
+Until this section no inversion-level prior-variation test had been run: every
+result above uses the M3T prior with one covariance setting. This section runs
+four, all on the joint 6-flight problem with the §19 reference settings
+(`runs/legtest_legoffset_6flight/config.ini`: `mdm_stddev = 0.025`, leg offsets
+on, buffer on, `category_fields`). Comparison script for all of them:
+`scripts/inventory_comparison.py` (reads only `report.json`, `fields.nc`,
+`posterior.nc`, never the 32 GB `factors.npz`; reports core / NYC-box totals,
+per-flight residual statistics and pattern correlation, the §24 leg-mean
+z-test, and the §9 clusters).
+
+**Control.** `runs/inv_m3t_6flight` re-runs M3T with the current code and
+reproduces `legtest_legoffset_6flight` exactly (scale factors 0.857 / 1.055 /
+0.482 / 1.000, χ² 0.757, DOFS 13.5, the same 14 significant legs). No code
+drift since 2026-07-13; every difference below is the tested change.
+
+### 33.1 Correction to §9: the clusters do not sit on zero prior mass
+
+§9 says `728_2`'s positive cluster (≈40.51, −74.14) has "essentially zero
+prior mass in all four categories" and that `805`/`809`'s strongest clusters
+sit over "zero or near-zero" mass. Checked directly against the saved
+`groupprior_*` fields of the reference bundle, this does not hold:
+
+| cluster | prior within 5 km (sum of cell densities, µmol m⁻² s⁻¹) | cells with zero total prior |
+|---|---|---|
+| `728_2` + (40.51, −74.14) | natural_gas 0.74, wastewater 1.15, other 0.23 | 0 of 104 |
+| `805` (40.69, −74.32) | natural_gas 2.3, landfill 0.36, other 0.42 | 0 of 105 |
+| `809` (40.72, −74.49) | other 2.4, natural_gas 0.22 | 0 of 103 |
+| `809` (40.58, −74.64) | natural_gas 1.1, landfill 0.87, other 0.57 | 0 of 100 |
+
+Prior density near these clusters is 3–7× the median non-zero cell (only 5.4%
+of core cells are zero). Re-detecting all 20 §9-method clusters (0.045° bins,
+MAD threshold 1.5, 8-connectivity) gives 0.2–19× the median for every one;
+none is over empty prior. The only partial exception is `728_2` within 1 km,
+where only `other` has mass. `728_1`'s specific §5 location has no recorded
+coordinates and was not re-checked. §26 item 1's motivation ("zero prior mass
+at either residual location in every category") is therefore withdrawn; the
+alternative-inventory comparison was still run (§33.2), and it independently
+rules out the missing-source reading.
+
+### 33.2 EDGAR and EPA as the prior
+
+Runs: `runs/inv_edgar_6flight`, `runs/inv_epa_6flight` (job script
+`scripts/run_inventory_comparison.sh`; Pittsburgh skipped, it is equivalent to
+M3T). Outputs: `figures/inventory_comparison/`.
+
+**Setup notes.**
+- With the configured 7 super-categories EDGAR has 7 non-empty groups and EPA
+  8 (M3T: 4), doubling the state; both OOM'd on the ~115 GB atmos2 nodes (M3T
+  alone peaks at ~101 GB). All three were therefore run with M3T's four groups:
+  `petroleum`, `coal`, `agriculture`, `combustion` set empty so those
+  sub-categories fall through to `other`. Per-category numbers are only
+  loosely comparable across inventories as a result (EDGAR/EPA `other` holds
+  petroleum, coal, agriculture and combustion).
+- **Grouping bug found:** the `natural_gas` keyword `ng_` matched EDGAR's
+  aviation labels ("climbi**ng_**and_descent", "landi**ng_**and_takeoff"),
+  routing aviation into natural gas. Dropped `ng_` for these runs (M3T and EPA
+  grouping unaffected). The live `config.ini` still contains it.
+- Inventory coverage differs at the buffer edges: `nyc_ch4_emissions.h5` has
+  no data east of −72.0°; M3T none north of 42.2° or west of −77.0°.
+
+**Results.**
+
+| Gg CH₄/yr | M3T | EDGAR | EPA |
+|---|---|---|---|
+| core total, prior → posterior (±1σ) | 618 → 561 ± 17 | 426 → 424 ± 4 | 410 → 408 ± 4 |
+| NYC box [40.4–41.1, −74.3 to −73.5], prior → posterior | 149 → 85 | 74 → 73 | 66 → 64 |
+| scale factors (ng / landfill / ww / other) | 0.86 / 1.06 / 0.48 / 1.00 | 1.00 / 1.00 / 1.00 / 1.00 | 0.99 / 1.00 / 1.00 / 1.00 |
+| reduced χ² | 0.7568 | 0.7573 | 0.7570 |
+| DOFS | 13.5 | 6.2 | 6.2 |
+
+1. **The fit is the same under every prior.** χ² agrees to 5×10⁻⁴; per-flight
+   residual RMS to 0.0005 ppm; each flight's residual pattern correlates with
+   the M3T run at r = 0.994–1.000. The same legs stay significant with almost
+   the same z (`726_1` leg 2: +13.0 / +13.3 / +13.2; `728_2` leg 0: −10.1 in
+   all three). EDGAR adds two marginal legs.
+2. **The residual clusters are not a missing prior source.** EDGAR/EPA often
+   put far more mass at the cluster locations, and the residual does not move:
+   `728_2` positive cluster 3.0 / 14.7 / 6.2 × median density →
+   +0.019 / +0.020 / +0.021 ppm; `728_1` negative cluster 1.9 / 28.1 / 2.3 →
+   −0.095 / −0.096 / −0.096; `809` positive cluster 4.7 / 27.0 / 12.0 →
+   +0.033 / +0.035 / +0.035. The remaining structure is background, transport
+   or observation side, not prior.
+3. **The core total is prior-driven, and its ±1σ is far too small.** Posterior
+   intervals for the three inventories are nowhere near overlapping; EDGAR/EPA
+   barely move. M3T's `other` (245 Gg/yr) is never adjusted. The NYC box is
+   the one place the data clearly act: M3T is pulled from 149 toward where
+   EDGAR/EPA already sit.
+
+### 33.3 Spatially correlated prior on every category
+
+Runs: `runs/m3t_corr5km_6flight`, `runs/m3t_corr20km_6flight`
+(`scripts/run_prior_correlation.sh`; `[category_spatial] default` and
+`natural_gas` set to 5 or 20 km; spherical model, correlation exactly 0 at
+the range; per-cell relative σ unchanged at 1.0). Outputs:
+`figures/prior_correlation/`.
+
+**Why.** With diagonal per-cell covariance over ~119k core cells the implied
+prior σ on a category *total* is tiny. Computed from the M3T fields:
+
+| category (prior Gg/yr) | control | 5 km | 20 km |
+|---|---|---|---|
+| natural_gas (182) | 8.9 (5%) | 8.9 (5%) | 28.2 (16%) |
+| landfill (118) | 15.3 (13%) | 17.9 (15%) | 21.3 (18%) |
+| wastewater (74) | 12.6 (17%) | 14.2 (19%) | 23.0 (31%) |
+| other (245) | 1.2 (0.5%) | 5.0 (2%) | 18.3 (7%) |
+
+Even at 20 km the core-total prior σ is ~46 Gg/yr against a ~200 Gg/yr
+inventory spread.
+
+**Library fix needed first.** `goe.diagnostics.chi_square` evaluated the prior
+term with `Sa.solve`, i.e. a sparse LU of each spatial block. On the core grid
+a 5 km block already fills to 3.2×10⁸ non-zeros (3 min, ~8 GB); 10 km had not
+finished after 7 min. For an observation-space posterior the term is now
+`(d − rd)ᵀ G⁻¹ d`, reusing the solve's Cholesky factor of `G`: exact
+(agrees with the direct form to 2×10⁻¹⁵), all `goe/tests` and
+`adapters/tests` pass. Logged in `goe-inversion/CHANGELOG.md` (2026-12-01).
+
+**Results.**
+
+| Gg CH₄/yr | control | 5 km | 20 km |
+|---|---|---|---|
+| natural_gas (scale) | 156 (0.86) | 158 (0.87) | **93 (0.51)** |
+| landfill | 125 | 138 | 142 |
+| wastewater | 35 | 31 | 46 |
+| other (±1σ) | 245 ± 1.2 | 245 ± 5.0 | 246 ± 18.2 |
+| core total (±1σ) | 561 ± 17 | 571 ± 20 | 527 ± 30 |
+| **NYC box** | 85 | 82 | **40** |
+| reduced χ² / DOFS | 0.757 / 13.5 | 0.755 / 14.1 | 0.745 / 15.9 |
+
+- Given more spatial freedom the solve halves natural gas and the NYC box drops
+  to 40 with essentially the same fit: the data cannot distinguish 85 from 40.
+- `other`'s posterior σ equals its prior σ at every length: the flights carry
+  no information on it.
+
+### 33.4 Category scalars: an exact preview without a re-solve
+
+`category_scalars` (README: "weakly identified … can run away") was evaluated
+before spending a run on it. Appending one domain scale `g_k` per category
+(operator column `f_k = H_k 1`, the category's modeled enhancement; prior
+`N(1, s²)`) to a saved obs-space solve gives, by Woodbury, posterior
+covariance `(I/s² + Fᵀ G⁻¹ F)⁻¹` and mean `1 + C Fᵀ G⁻¹ d`, using `W`, `G`
+and `d` from `factors.npz`. This is the exact joint posterior of the existing
+per-cell fields plus the scalars. Script: `scripts/category_scalar_preview.py
+<bundle>` (checks `H xa` against `prior_modeled` and `W G⁻¹ d` against
+`mean − xa`; both reproduce to ~10⁻¹⁵).
+
+| prior s | natural_gas | landfill | wastewater | other |
+|---|---|---|---|---|
+| 0.5 | **−0.96 ± 0.26** | 1.62 ± 0.38 | 0.44 ± 0.33 | 1.52 ± 0.44 |
+| 1.0 | −1.64 ± 0.33 | 2.31 ± 0.53 | 0.60 ± 0.42 | 2.45 ± 0.71 |
+| 2.0 | −2.02 ± 0.36 | 2.62 ± 0.60 | 0.77 ± 0.46 | 3.37 ± 0.91 |
+
+Natural gas goes ~4σ negative even at s = 0.5, landfill and other inflate,
+and everything drifts as s loosens. From the data alone (`1/√diag(FᵀG⁻¹F)`)
+the scales are pinned to ±0.25 (natural_gas), ±0.53, ±0.36 and ±0.86
+(other). A domain-wide scale is being used to soak up large-scale residual
+structure, the same tendency that halves natural gas at 20 km (§33.3).
+
+### 33.5 Dropping the persistent bad legs
+
+New option `[background] exclude_legs = fid:leg, …`
+(`halo_oe.background.flag_excluded_legs`): drops whole legs from the flux
+solve using the same `detect_legs` segmentation and numbering as §24; the
+background (planar fit, leg offsets) is still built from all receptors.
+Validated by matching per-leg receptor counts to the §24 table on every
+flight. Legs were chosen by posterior |z| in the M3T control; they are the
+same legs under EDGAR and EPA (§33.2), so the choice is not prior-specific.
+Runs: `runs/m3t_exlegs_z5_6flight`, `runs/m3t_exlegs_z3_6flight`
+(`scripts/run_exclude_legs.sh`). Outputs: `figures/exclude_legs/`.
+
+| run | legs dropped | receptors dropped |
+|---|---|---|
+| `z5` | `726_1`:0,2 · `728_1`:0,4,6 · `728_2`:0,1 · `809`:9 (\|z\| > 5) | 1,253 of 8,078 (16%) |
+| `z3` | the above plus `726_1`:1,3 · `726_2`:7 · `728_1`:5 · `805`:0 · `809`:8 (\|z\| > 3) | 2,139 (26%; `728_1` loses 59%, `726_1` 45%) |
+
+**Figures** (`scripts/plot_dropped_legs.py`):
+`figures/exclude_legs/dropped_legs_<flight>.png` and
+`dropped_legs_overview.png`. Per flight: (a) control posterior residual map
+with dropped legs haloed (orange = |z| > 5, violet = 3 < |z| ≤ 5) and labelled
+with leg id and z; (b) the `z5` run's residual on the receptors it kept
+(dropped in grey); (c) residual along track with dropped legs shaded and
+leg-mean bars.
+
+**Per-cell inversion.**
+
+| Gg CH₄/yr | all legs | drop \|z\|>5 | drop \|z\|>3 |
+|---|---|---|---|
+| natural_gas (scale) | 156 (0.86) | 163 (0.89) | 165 (0.91) |
+| landfill (scale) | 125 (1.06) | 110 (0.93) | 113 (0.95) |
+| wastewater (scale) | 35 (0.48) | 44 (0.60) | 43 (0.59) |
+| core total (±1σ) | 561 ± 17 | 562 ± 18 | 565 ± 18 |
+| **NYC box** | 85 | **99** | **100** |
+| reduced χ² / DOFS | 0.757 / 13.5 | 0.465 / 12.1 | 0.439 / 11.4 |
+| significant legs remaining | 14 of 52 | 4 | 1 |
+
+- The core total does not move; scale factors move slightly toward 1; the NYC
+  box comes back up to ~100.
+- Residual pattern on the kept receptors is unchanged (r ≥ 0.998 vs. control).
+- χ² falls to ~0.45: `mdm_stddev` was effectively tuned to absorb these legs
+  and is now too loose for the cleaner data. Posterior σ from these runs is
+  over-stated until MDM is re-tuned.
+- Caveat on the leg table in `figures/exclude_legs/leg_tests.csv`: legs are
+  re-segmented on the kept receptors, so ids in the exclusion columns do not
+  refer to the same physical legs as the control column. The counts are valid;
+  the per-row comparison is not.
+
+**Category-scalar preview on the exclusion runs** (prior s = 0.5):
+
+| run | natural_gas | landfill | wastewater | other |
+|---|---|---|---|---|
+| all legs | **−0.96 ± 0.26** | 1.62 ± 0.38 | 0.44 ± 0.33 | 1.52 ± 0.44 |
+| drop \|z\|>5 | **−0.37 ± 0.28** | 0.90 ± 0.40 | 0.66 ± 0.34 | 0.54 ± 0.45 |
+| drop \|z\|>3 | **−0.42 ± 0.29** | 0.93 ± 0.41 | 0.62 ± 0.35 | 0.51 ± 0.45 |
+
+The bad legs drive about half of the runaway, but natural gas stays negative
+at every s, `other` drifts negative as s loosens (−0.5 to −0.7 at s = 2), and
+dropping the six weaker legs adds nothing beyond the eight strong ones.
+Something other than these legs still projects large-scale structure onto the
+category footprints, plausibly the background fit or transport.
+
+### 33.6 Verdict
+
+- **The leftover residual structure is prior-independent.** Three inventories,
+  three covariance settings and two leg selections leave the residual pattern
+  at r ≥ 0.994. Hypothesis "missing source in M3T" is ruled out for the §9
+  clusters.
+- **M3T is high over NYC; how high is not determined.** Posterior NYC box
+  across every test, against an M3T prior of 149 Gg/yr:
+
+  | test | NYC box (Gg/yr) |
+  |---|---|
+  | 20 km prior correlation | 40 |
+  | control / 5 km correlation | 82–85 |
+  | bad legs dropped | 99–100 |
+  | EDGAR / EPA priors | 64–73 |
+
+  That 40–100 spread, not any single run's ±σ, is the honest uncertainty.
+- **The core total is set by the prior,** and the reported ±1σ (4–17 Gg/yr)
+  understates the real uncertainty by roughly an order of magnitude. The
+  ~150–200 Gg/yr spread across inventories is the fairer figure. `other`
+  (wetlands + GEPA gridded, ~40% of M3T's core total) is unconstrained by
+  these flights under every setting.
+- **Do not run `category_scalars` in the current configuration;** the
+  preview (§33.4) shows it would fit background/transport error with
+  unphysical scale factors.
+
+**Next steps.** (1) Re-tune `mdm_stddev` on the `z5` configuration so χ² ≈ 1
+there, then re-check NYC box and natural gas; (2) rerun
+`category_scalar_preview.py` on that bundle; (3) since dropping the bad legs
+only halves the scalar runaway, look for the remaining large-scale component
+on the background side, for example a per-flight planar-fit residual
+regressed on the category fingerprints `f_k`.
