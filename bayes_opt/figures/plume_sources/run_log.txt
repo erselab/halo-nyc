@@ -1,0 +1,336 @@
+111 blobs (16 plume-like) at 3.5 robust σ
+2443 facilities ({'DMR': 1285, 'CWNS': 838, 'GHGRP landfill': 113, 'LMOP': 88, 'HIFLD NG': 75, 'GHGRP combustion': 42, 'GHGRP wastewater': 2}), 914 inventory hot cells
+20230726_1#0   spike - n= 2 peak -0.036 ppm (5.6σ) leg 0 @(40.372,-74.337) lag -7 km r=0.26
+     IN: GHGRP landfill CHRIN BROTHERS LANDFILL (82 km, 0.000 ppm); prior cell M3T landfill (40.661,-75.239 (83 km, 0.000 ppm); prior cell M3T landfill (40.661,-75.230 (82 km, 0.000 ppm)
+     NEAR: GHGRP landfill CONESTOGA LANDFILL (134 km, 0.000 ppm, rot +25°×1.25); GHGRP landfill Pioneer Crossing Landfill (125 km, 0.000 ppm, rot +20°×1.25); prior cell M3T landfill (40.121,-75.896 (135 km, 0.000 ppm, rot +25°×1.25)
+20230726_1#1   spike - n= 2 peak -0.033 ppm (5.1σ) leg 0 @(40.461,-74.096) lag -8 km r=0.24
+     IN: prior cell M3T wastewater (40.481,-74.3 (17 km, 0.002 ppm); prior cell M3T wastewater (40.490,-74.3 (17 km, 0.001 ppm); GHGRP landfill Middlesex County Landfill (25 km, 0.001 ppm)
+     NEAR: prior cell M3T landfill (40.157,-74.771 (66 km, 0.001 ppm, rot +30°×1); GHGRP landfill GROWS LDFL WASTE MGMT (66 km, 0.001 ppm, rot +30°×1); GHGRP landfill Pioneer Crossing Landfill (147 km, 0.000 ppm, rot +25°×1.25)
+20230726_1#2   spike - n= 1 peak -0.027 ppm (4.2σ) leg 0 @(40.515,-73.939) lag -6 km r=0.43
+     IN: GHGRP landfill Fresh Kills Landfill (22 km, 0.001 ppm); prior cell M3T landfill (40.562,-74.195 (22 km, 0.001 ppm); prior cell M3T wastewater (40.544,-74.1 (15 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.715,-74.1 (28 km, 0.002 ppm, rot -30°×1.25); GHGRP landfill Middlesex County Landfill (39 km, 0.001 ppm, rot +20°×1.25); prior cell M3T landfill (40.472,-74.393 (39 km, 0.001 ppm, rot +20°×1.25)
+20230726_1#3   spike + n= 1 peak +0.027 ppm (4.2σ) leg 0 @(40.524,-73.913) lag -6 km r=0.43
+     IN: GHGRP landfill Fresh Kills Landfill (24 km, 0.002 ppm); prior cell M3T landfill (40.562,-74.195 (24 km, 0.002 ppm); prior cell M3T wastewater (40.544,-74.1 (17 km, 0.000 ppm)
+     NEAR: GHGRP landfill Middlesex County Landfill (41 km, 0.002 ppm, rot +20°×1.25); prior cell M3T landfill (40.472,-74.393 (41 km, 0.002 ppm, rot +20°×1.25); prior cell M3T wastewater (40.490,-74.3 (33 km, 0.001 ppm, rot +15°×1.25)
+20230726_1#4   spike - n= 2 peak -0.026 ppm (4.0σ) leg 0 @(40.589,-73.735) lag -9 km r=0.20
+     IN: prior cell M3T wastewater (40.634,-74.0 (25 km, 0.001 ppm); GHGRP landfill Edgemere Landfill (3 km, 0.001 ppm); prior cell M3T wastewater (40.598,-73.9 (16 km, 0.001 ppm)
+     NEAR: prior cell M3T wastewater (40.733,-73.9 (24 km, 0.005 ppm, rot -30°×1.25); GHGRP landfill Fresh Kills Landfill (38 km, 0.002 ppm, rot +20°×1.25); prior cell M3T landfill (40.562,-74.195 (38 km, 0.002 ppm, rot +20°×1.25)
+20230726_1#5   spike - n= 1 peak -0.024 ppm (3.8σ) leg 0 @(40.618,-73.652) lag -8 km r=0.21
+     IN: prior cell M3T wastewater (40.715,-74.1 (42 km, 0.001 ppm); prior cell M3T wastewater (40.661,-73.8 (14 km, 0.001 ppm); prior cell M3T wastewater (40.652,-73.8 (20 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (30 km, 0.002 ppm, rot -30°×1.25); prior cell M3T wastewater (40.823,-73.9 (34 km, 0.001 ppm, rot -30°×1); GHGRP landfill Middlesex County Landfill (65 km, 0.001 ppm, rot +20°×1.25)
+20230726_1#6   spike - n= 2 peak -0.030 ppm (4.6σ) leg 2 @(40.482,-74.384) lag +7 km r=0.25
+     IN: GHGRP landfill Middlesex County Landfill (1 km, 0.015 ppm); prior cell M3T landfill (40.472,-74.393 (1 km, 0.015 ppm); prior cell M3T natural_gas (40.517,-74. (15 km, 0.000 ppm)
+     NEAR: GHGRP landfill Pioneer Crossing Landfill (123 km, 0.001 ppm, rot +20°×1.25); GHGRP landfill CONESTOGA LANDFILL (134 km, 0.000 ppm, rot +25°×1.25); prior cell M3T landfill (40.364,-75.716 (113 km, 0.000 ppm, rot +15°×1.25)
+20230726_1#7   plume + n= 4 peak +0.036 ppm (5.6σ) leg 2 @(40.898,-73.194) lag +6 km r=0.21
+     IN: prior cell M3T wastewater (40.787,-73.9 (61 km, 0.000 ppm); prior cell M3T wastewater (40.904,-73.8 (58 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (57 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.733,-73.9 (64 km, 0.001 ppm, rot +25°×1); prior cell M3T wastewater (40.715,-74.1 (80 km, 0.001 ppm, rot +25°×1.25); GHGRP landfill Fresh Kills Landfill (90 km, 0.001 ppm, rot +25°×1.25)
+20230726_1#8   spike + n= 1 peak +0.023 ppm (3.6σ) leg 3 @(40.679,-74.013) lag +7 km r=0.16
+     IN: prior cell M3T wastewater (40.715,-74.1 (11 km, 0.003 ppm); GHGRP landfill Kearny MSLA : 1-D Landfill (13 km, 0.002 ppm); prior cell M3T landfill (40.742,-74.132 (12 km, 0.001 ppm)
+     NEAR: GHGRP landfill Fresh Kills Landfill (20 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill Middlesex County Landfill (39 km, 0.001 ppm, rot +30°×0.75); prior cell M3T landfill (40.562,-74.195 (20 km, 0.001 ppm, rot +30°×1.25)
+20230726_1#9   spike + n= 2 peak +0.025 ppm (3.9σ) leg 3 @(40.572,-74.311) lag +9 km r=0.26
+     IN: GHGRP landfill CHRIN BROTHERS LANDFILL (78 km, 0.000 ppm); prior cell M3T landfill (40.661,-75.230 (78 km, 0.000 ppm); GHGRP landfill Bethlehem Landfill Company (84 km, 0.000 ppm)
+     NEAR: GHGRP landfill Middlesex County Landfill (12 km, 0.001 ppm, rot +25°×1.25); prior cell M3T landfill (40.472,-74.393 (13 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill Pioneer Crossing Landfill (131 km, 0.000 ppm, rot +20°×1.25)
+20230726_1#10  spike + n= 1 peak +0.027 ppm (4.1σ) leg 5 @(40.550,-74.721) lag +2 km r=0.40
+     IN: prior cell M3T natural_gas (40.535,-74. (2 km, 0.001 ppm); GHGRP landfill Bethlehem Landfill Company (50 km, 0.000 ppm); prior cell M3T landfill (40.625,-75.302 (50 km, 0.000 ppm)
+     NEAR: GHGRP landfill Pioneer Crossing Landfill (98 km, 0.001 ppm, rot +15°×1.25); GHGRP landfill CONESTOGA LANDFILL (110 km, 0.001 ppm, rot +25°×1.25); prior cell M3T landfill (40.121,-75.896 (110 km, 0.001 ppm, rot +25°×1.25)
+20230726_2#11  spike + n= 1 peak +0.018 ppm (3.7σ) leg 0 @(40.337,-74.447) lag -8 km r=0.21
+     IN: prior cell M3T landfill (40.157,-74.771 (34 km, 0.001 ppm); GHGRP landfill GROWS LDFL WASTE MGMT (34 km, 0.001 ppm); GHGRP landfill BURLINGTON CNTY RESOURCE REC (39 km, 0.000 ppm)
+     NEAR: GHGRP landfill Pioneer Crossing Landfill (117 km, 0.000 ppm, rot +0°×1.25); GHGRP landfill DE SOLID WASTE AUTHORITY CHE (113 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill Pennsauken Sanitary Landfill (63 km, 0.000 ppm, rot +30°×1.25)
+20230726_2#12  spike - n= 1 peak -0.018 ppm (3.7σ) leg 0 @(40.390,-74.294) lag +3 km r=0.22
+     IN: prior cell M3T landfill (40.157,-74.771 (48 km, 0.001 ppm); GHGRP landfill GROWS LDFL WASTE MGMT (48 km, 0.001 ppm); prior cell M3T landfill (40.139,-74.807 (52 km, 0.000 ppm)
+     NEAR: GHGRP landfill Pioneer Crossing Landfill (130 km, 0.000 ppm, rot +20°×1); GHGRP landfill CONESTOGA LANDFILL (139 km, 0.000 ppm, rot +20°×1); GHGRP landfill Middlesex County Landfill (13 km, 0.000 ppm, rot -30°×1)
+20230726_2#13  spike + n= 1 peak +0.026 ppm (5.2σ) leg 0 @(40.406,-74.248) lag +3 km r=0.24
+     IN: prior cell M3T landfill (40.157,-74.771 (52 km, 0.000 ppm); GHGRP landfill GROWS LDFL WASTE MGMT (52 km, 0.000 ppm); GHGRP landfill Middlesex County Landfill (15 km, 0.000 ppm)
+     NEAR: GHGRP landfill MONMOUTH COUNTY RECLAMATION  (21 km, 0.001 ppm, rot +30°×1.25); prior cell M3T landfill (40.256,-74.105 (21 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill Pioneer Crossing Landfill (134 km, 0.000 ppm, rot +20°×1)
+20230726_2#14  spike - n= 1 peak -0.020 ppm (4.0σ) leg 0 @(40.819,-73.076) lag +8 km r=0.16
+     IN: prior cell M3T wastewater (40.733,-73.9 (74 km, 0.001 ppm); prior cell M3T wastewater (40.787,-73.9 (72 km, 0.001 ppm); prior cell M3T wastewater (40.715,-74.1 (90 km, 0.001 ppm)
+     NEAR: GHGRP landfill MONMOUTH COUNTY RECLAMATION  (107 km, 0.002 ppm, rot +30°×1.25); prior cell M3T landfill (40.256,-74.105 (107 km, 0.002 ppm, rot +30°×1.25); GHGRP landfill Middlesex County Landfill (117 km, 0.001 ppm, rot +15°×1.25)
+20230726_2#15  spike + n= 1 peak +0.018 ppm (3.7σ) leg 0 @(40.906,-72.822) lag -3 km r=0.28
+     IN: prior cell M3T wastewater (40.787,-73.9 (94 km, 0.000 ppm); prior cell M3T wastewater (40.733,-73.9 (96 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (89 km, 0.000 ppm)
+     NEAR: GHGRP landfill Fresh Kills Landfill (121 km, 0.000 ppm, rot +25°×1.25); prior cell M3T wastewater (40.715,-74.1 (112 km, 0.000 ppm, rot +15°×1.25); prior cell M3T landfill (40.562,-74.195 (122 km, 0.000 ppm, rot +25°×1.25)
+20230726_2#16  spike - n= 2 peak -0.020 ppm (4.1σ) leg 0 @(40.923,-72.771) lag +4 km r=0.19
+     IN: prior cell M3T wastewater (40.787,-73.9 (98 km, 0.000 ppm); prior cell M3T wastewater (40.823,-73.9 (99 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (94 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.715,-74.1 (116 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (40.256,-74.105 (134 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill MONMOUTH COUNTY RECLAMATION  (134 km, 0.000 ppm, rot +30°×1.25)
+20230726_2#17  spike + n= 1 peak +0.020 ppm (4.0σ) leg 1 @(41.004,-72.681) lag +1 km r=0.24
+     IN: GHGRP combustion Wheelabrator Bridgeport L.P. (48 km, 0.000 ppm); prior cell M3T landfill (41.156,-73.214 (48 km, 0.000 ppm); prior cell M3T landfill (41.426,-73.916 (114 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.823,-73.9 (109 km, 0.000 ppm, rot +30°×1.25); prior cell M3T wastewater (40.904,-73.8 (103 km, 0.000 ppm, rot +25°×1.25); prior cell M3T wastewater (40.787,-73.9 (107 km, 0.000 ppm, rot +30°×1.25)
+20230726_2#18  spike + n= 2 peak +0.029 ppm (5.9σ) leg 1 @(40.975,-72.769) lag +1 km r=0.25
+     IN: GHGRP landfill AL TURI LANDFILL & LFGTE FAC (143 km, 0.000 ppm); GHGRP landfill Croton Landfill (97 km, 0.000 ppm); GHGRP combustion WHEELABRATOR WESTCHESTER LP (104 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (99 km, 0.000 ppm, rot +30°×1.25); prior cell M3T wastewater (40.823,-73.9 (100 km, 0.000 ppm, rot +30°×1.25); prior cell M3T wastewater (40.733,-73.9 (102 km, 0.000 ppm, rot +30°×1.25)
+20230726_2#19  spike - n= 1 peak -0.021 ppm (4.2σ) leg 1 @(40.962,-72.811) lag +1 km r=0.23
+     IN: GHGRP landfill Croton Landfill (94 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (94 km, 0.000 ppm); prior cell M3T wastewater (41.129,-73.3 (50 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.805,-73.8 (91 km, 0.000 ppm, rot +30°×1); GHGRP landfill Kearny MSLA : 1-D Landfill (114 km, 0.000 ppm, rot +30°×1.25); prior cell M3T wastewater (40.805,-73.8 (92 km, 0.000 ppm, rot +30°×1)
+20230726_2#20  spike + n= 2 peak +0.023 ppm (4.7σ) leg 1 @(40.913,-72.959) lag -10 km r=0.18
+     IN: prior cell M3T wastewater (40.715,-74.1 (100 km, 0.000 ppm); GHGRP landfill Kearny MSLA : 1-D Landfill (100 km, 0.000 ppm); GHGRP landfill Croton Landfill (84 km, 0.000 ppm)
+     NEAR: GHGRP landfill Fresh Kills Landfill (110 km, 0.000 ppm, rot +25°×1.25); prior cell M3T landfill (40.562,-74.195 (110 km, 0.000 ppm, rot +25°×1.25); GHGRP landfill MONMOUTH COUNTY RECLAMATION  (121 km, 0.000 ppm, rot +30°×1.25)
+20230726_2#21  spike - n= 1 peak -0.021 ppm (4.2σ) leg 1 @(40.760,-73.423) lag +8 km r=0.35
+     IN: GHGRP landfill Fresh Kills Landfill (68 km, 0.000 ppm); prior cell M3T wastewater (40.787,-73.9 (42 km, 0.000 ppm); prior cell M3T wastewater (40.733,-73.9 (44 km, 0.000 ppm)
+     NEAR: GHGRP landfill MONMOUTH COUNTY RECLAMATION  (81 km, 0.001 ppm, rot +20°×1.25); prior cell M3T landfill (40.256,-74.105 (80 km, 0.001 ppm, rot +20°×1.25); prior cell M3T landfill (40.157,-74.771 (132 km, 0.001 ppm, rot +15°×1.25)
+20230726_2#22  spike + n= 2 peak +0.021 ppm (4.2σ) leg 2 @(40.331,-74.798) lag +22 km r=0.53
+     IN: GHGRP landfill Pioneer Crossing Landfill (85 km, 0.001 ppm); prior cell M3T wastewater (39.995,-75.0 (43 km, 0.000 ppm); GHGRP landfill Pennsauken Sanitary Landfill (42 km, 0.000 ppm)
+     NEAR: GHGRP landfill DE SOLID WASTE AUTHORITY CHE (89 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill GROWS LDFL WASTE MGMT (19 km, 0.000 ppm, rot +30°×0.75); GHGRP landfill KINSLEY\S LANDFILL (64 km, 0.000 ppm, rot +30°×1.25)
+20230726_2#23  spike + n= 2 peak +0.023 ppm (4.6σ) leg 2 @(40.478,-74.388) lag -1 km r=0.50
+     IN: GHGRP landfill Middlesex County Landfill (0 km, 0.005 ppm); prior cell M3T landfill (40.472,-74.393 (0 km, 0.005 ppm); prior cell M3T landfill (40.157,-74.771 (48 km, 0.001 ppm)
+     NEAR: GHGRP landfill Pioneer Crossing Landfill (123 km, 0.000 ppm, rot +10°×1); GHGRP landfill Pennsauken Sanitary Landfill (77 km, 0.000 ppm, rot +25°×1.25); prior cell M3T wastewater (39.995,-75.0 (79 km, 0.000 ppm, rot +20°×1.25)
+20230726_2#24  spike - n= 2 peak -0.032 ppm (6.5σ) leg 2 @(40.490,-74.354) lag -3 km r=0.51
+     IN: GHGRP landfill Middlesex County Landfill (2 km, 0.005 ppm); prior cell M3T landfill (40.472,-74.393 (2 km, 0.005 ppm); prior cell M3T landfill (40.157,-74.771 (50 km, 0.001 ppm)
+     NEAR: GHGRP landfill Pioneer Crossing Landfill (125 km, 0.000 ppm, rot +5°×1.25); prior cell M3T landfill (40.490,-74.384 (1 km, 0.000 ppm, rot -30°×0.75); GHGRP landfill Pennsauken Sanitary Landfill (79 km, 0.000 ppm, rot +25°×1.25)
+20230726_2#25  spike - n= 1 peak -0.028 ppm (5.6σ) leg 2 @(41.003,-72.882) lag -3 km r=0.26
+     IN: GHGRP landfill Croton Landfill (87 km, 0.000 ppm); prior cell M3T wastewater (41.048,-73.5 (55 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (87 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (91 km, 0.000 ppm, rot +25°×1); prior cell M3T wastewater (40.715,-74.1 (110 km, 0.000 ppm, rot +25°×1.25); prior cell M3T wastewater (40.733,-73.9 (94 km, 0.000 ppm, rot +30°×1)
+20230726_2#26  spike - n= 1 peak -0.022 ppm (4.4σ) leg 3 @(41.085,-72.826) lag -8 km r=0.42
+     IN: GHGRP landfill Croton Landfill (90 km, 0.000 ppm); GHGRP combustion Wheelabrator Bridgeport L.P. (33 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (90 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.904,-73.8 (92 km, 0.000 ppm, rot +25°×1.25); prior cell M3T wastewater (40.787,-73.9 (98 km, 0.000 ppm, rot +30°×1.25); prior cell M3T wastewater (40.805,-73.8 (94 km, 0.000 ppm, rot +30°×1.25)
+20230726_2#27  spike + n= 2 peak +0.032 ppm (6.5σ) leg 3 @(41.038,-72.973) lag -9 km r=0.24
+     IN: GHGRP landfill Croton Landfill (78 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (78 km, 0.000 ppm); GHGRP combustion Wheelabrator Bridgeport L.P. (24 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.904,-73.8 (79 km, 0.000 ppm, rot +25°×1); prior cell M3T wastewater (40.823,-73.9 (85 km, 0.000 ppm, rot +30°×1.25); prior cell M3T wastewater (40.715,-74.1 (103 km, 0.000 ppm, rot +30°×1.25)
+20230726_2#28  spike - n= 2 peak -0.039 ppm (7.9σ) leg 3 @(41.007,-73.040) lag -9 km r=0.24
+     IN: GHGRP landfill Croton Landfill (74 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (74 km, 0.000 ppm); prior cell M3T landfill (40.886,-73.286 (24 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (78 km, 0.000 ppm, rot +15°×1.25); prior cell M3T wastewater (40.733,-73.9 (81 km, 0.000 ppm, rot +25°×1); prior cell M3T wastewater (40.805,-73.8 (73 km, 0.000 ppm, rot +15°×1.25)
+20230726_2#29  plume + n= 3 peak +0.052 ppm (10.5σ) leg 3 @(40.939,-73.260) lag -9 km r=0.22
+     IN: GHGRP landfill Croton Landfill (59 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (59 km, 0.000 ppm); prior cell M3T wastewater (40.823,-73.9 (59 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (57 km, 0.000 ppm, rot +25°×1.25); prior cell M3T wastewater (40.733,-73.9 (61 km, 0.000 ppm, rot +15°×1.25); prior cell M3T wastewater (40.778,-73.8 (55 km, 0.000 ppm, rot +30°×1)
+20230726_2#30  spike + n= 1 peak +0.020 ppm (4.0σ) leg 4 @(40.917,-73.503) lag +4 km r=0.59
+     IN: prior cell M3T wastewater (40.733,-73.9 (42 km, 0.001 ppm); prior cell M3T wastewater (40.715,-74.1 (57 km, 0.001 ppm); prior cell M3T wastewater (40.787,-73.9 (38 km, 0.001 ppm)
+     NEAR: prior cell M3T landfill (40.256,-74.105 (89 km, 0.001 ppm, rot +25°×1.25); GHGRP landfill MONMOUTH COUNTY RECLAMATION  (89 km, 0.000 ppm, rot +25°×1.25); prior cell M3T wastewater (40.634,-73.6 (34 km, 0.000 ppm, rot +30°×1.25)
+20230726_2#31  spike + n= 1 peak +0.023 ppm (4.6σ) leg 4 @(40.954,-73.385) lag +4 km r=0.57
+     IN: prior cell M3T wastewater (40.904,-73.8 (43 km, 0.000 ppm); prior cell M3T wastewater (40.949,-73.7 (30 km, 0.000 ppm); prior cell M3T wastewater (41.048,-73.9 (48 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (49 km, 0.000 ppm, rot +20°×1.25); prior cell M3T wastewater (40.805,-73.8 (44 km, 0.000 ppm, rot +15°×1.25); prior cell M3T wastewater (40.805,-73.8 (45 km, 0.000 ppm, rot +15°×1.25)
+20230726_2#32  plume + n= 6 peak +0.062 ppm (12.6σ) leg 5 @(40.969,-73.528) lag +1 km r=0.32
+     IN: prior cell M3T wastewater (40.805,-73.8 (31 km, 0.001 ppm); prior cell M3T wastewater (40.787,-73.9 (36 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (32 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.670,-73.8 (38 km, 0.000 ppm, rot +20°×1.25); prior cell M3T wastewater (40.661,-73.8 (39 km, 0.000 ppm, rot +20°×1.25); GHGRP landfill MONMOUTH COUNTY RECLAMATION  (91 km, 0.000 ppm, rot +20°×1.25)
+20230726_2#33  spike - n= 1 peak -0.021 ppm (4.2σ) leg 6 @(41.158,-73.147) lag +7 km r=0.27
+     IN: prior cell M3T wastewater (40.787,-73.9 (77 km, 0.001 ppm); prior cell M3T wastewater (40.805,-73.8 (72 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (73 km, 0.000 ppm)
+     NEAR: GHGRP landfill Fresh Kills Landfill (109 km, 0.000 ppm, rot +10°×1.25); GHGRP landfill MONMOUTH COUNTY RECLAMATION  (129 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (40.562,-74.195 (110 km, 0.000 ppm, rot +15°×1.25)
+20230726_2#34  spike + n= 1 peak +0.020 ppm (4.0σ) leg 7 @(41.341,-72.784) lag +6 km r=0.09
+     IN: GHGRP landfill Croton Landfill (94 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (94 km, 0.000 ppm); prior cell M3T wastewater (41.048,-73.5 (70 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.733,-73.9 (118 km, 0.001 ppm, rot +20°×1.25); prior cell M3T wastewater (40.787,-73.9 (113 km, 0.000 ppm, rot +15°×1.25); prior cell M3T wastewater (40.805,-73.8 (108 km, 0.000 ppm, rot +10°×1.25)
+20230726_2#35  spike + n= 1 peak +0.028 ppm (5.7σ) leg 7 @(40.999,-73.795) lag -2 km r=0.23
+     IN: GHGRP landfill CHRIN BROTHERS LANDFILL (126 km, 0.000 ppm); prior cell M3T landfill (40.670,-75.230 (126 km, 0.000 ppm); prior cell M3T landfill (40.661,-75.230 (126 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (26 km, 0.002 ppm, rot +30°×1.25); prior cell M3T wastewater (40.733,-73.9 (32 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill MONMOUTH COUNTY RECLAMATION  (87 km, 0.001 ppm, rot +30°×1.25)
+20230726_2#36  spike - n= 1 peak -0.019 ppm (3.9σ) leg 7 @(40.978,-73.853) lag +5 km r=0.15
+     IN: GHGRP landfill CHRIN BROTHERS LANDFILL (121 km, 0.000 ppm); prior cell M3T landfill (40.670,-75.230 (121 km, 0.000 ppm); prior cell M3T landfill (40.661,-75.230 (121 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.904,-73.8 (9 km, 0.002 ppm, rot +30°×1.25); prior cell M3T wastewater (40.715,-74.1 (37 km, 0.001 ppm, rot +15°×1.25); prior cell M3T wastewater (40.823,-73.9 (19 km, 0.001 ppm, rot +30°×1.25)
+20230728_1#37  spike + n= 2 peak +0.038 ppm (6.3σ) leg 0 @(40.292,-74.697) lag +6 km r=0.44
+     IN: prior cell M3T natural_gas (40.337,-74. (6 km, 0.000 ppm); prior cell M3T landfill (40.670,-75.230 (61 km, 0.000 ppm); GHGRP landfill CHRIN BROTHERS LANDFILL (61 km, 0.000 ppm)
+     NEAR: prior cell M3T natural_gas (40.535,-74. (27 km, 0.000 ppm, rot -25°×1.25); GHGRP landfill Pioneer Crossing Landfill (95 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (40.364,-75.716 (86 km, 0.000 ppm, rot +30°×1.25)
+20230728_1#38  spike - n= 1 peak -0.024 ppm (4.1σ) leg 0 @(40.288,-74.666) lag -2 km r=0.22
+     IN: prior cell M3T landfill (40.670,-75.230 (64 km, 0.000 ppm); GHGRP landfill CHRIN BROTHERS LANDFILL (64 km, 0.000 ppm); prior cell M3T landfill (40.661,-75.230 (63 km, 0.000 ppm)
+     NEAR: prior cell M3T natural_gas (40.535,-74. (28 km, 0.000 ppm, rot -20°×1.25); GHGRP landfill GRAND CTL SANI (80 km, 0.000 ppm, rot -10°×1.25); prior cell M3T landfill (40.859,-75.257 (81 km, 0.000 ppm, rot -10°×1.25)
+20230728_1#39  spike + n= 1 peak +0.030 ppm (5.0σ) leg 0 @(40.416,-74.230) lag -1 km r=0.36
+     IN: prior cell M3T wastewater (40.481,-74.3 (10 km, 0.001 ppm); prior cell M3T wastewater (40.490,-74.3 (10 km, 0.001 ppm); GHGRP landfill Middlesex County Landfill (15 km, 0.000 ppm)
+     NEAR: GHGRP landfill LINDEN CITY SLF (21 km, 0.000 ppm, rot -30°×0.75); prior cell M3T natural_gas (40.607,-74. (21 km, 0.000 ppm, rot -30°×0.75); GHGRP landfill GRAND CTL SANI (100 km, 0.000 ppm, rot +30°×1.25)
+20230728_1#40  plume - n= 3 peak -0.042 ppm (7.1σ) leg 0 @(40.431,-74.184) lag -1 km r=0.45
+     IN: prior cell M3T wastewater (40.490,-74.3 (11 km, 0.001 ppm); prior cell M3T wastewater (40.481,-74.3 (11 km, 0.000 ppm); prior cell M3T wastewater (40.445,-74.1 (2 km, 0.000 ppm)
+     NEAR: GHGRP landfill Fresh Kills Landfill (15 km, 0.001 ppm, rot -30°×1.25); prior cell M3T landfill (40.562,-74.195 (14 km, 0.001 ppm, rot -30°×1.25); GHGRP landfill LINDEN CITY SLF (20 km, 0.000 ppm, rot -30°×1.25)
+20230728_1#41  spike - n= 2 peak -0.031 ppm (5.2σ) leg 0 @(40.489,-74.018) lag -1 km r=0.34
+     IN: prior cell M3T wastewater (40.643,-74.2 (23 km, 0.001 ppm); prior cell M3T wastewater (40.544,-74.1 (10 km, 0.000 ppm); prior cell M3T natural_gas (40.670,-74. (26 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.715,-74.1 (27 km, 0.005 ppm, rot -20°×1.25); GHGRP landfill Fresh Kills Landfill (17 km, 0.005 ppm, rot +20°×0.75); prior cell M3T landfill (40.562,-74.195 (17 km, 0.004 ppm, rot +15°×1.25)
+20230728_1#42  spike + n= 1 peak +0.026 ppm (4.4σ) leg 0 @(40.519,-73.935) lag -5 km r=0.30
+     IN: prior cell M3T wastewater (40.715,-74.1 (27 km, 0.005 ppm); prior cell M3T landfill (40.742,-74.132 (30 km, 0.001 ppm); GHGRP landfill Kearny MSLA : 1-D Landfill (31 km, 0.001 ppm)
+     NEAR: prior cell M3T wastewater (40.634,-74.0 (15 km, 0.004 ppm, rot -10°×1.25); GHGRP landfill Fresh Kills Landfill (22 km, 0.002 ppm, rot +30°×1.25); prior cell M3T wastewater (40.733,-73.9 (24 km, 0.001 ppm, rot -30°×0.75)
+20230728_1#43  spike + n= 1 peak +0.026 ppm (4.4σ) leg 0 @(40.576,-73.774) lag +8 km r=0.24
+     IN: prior cell M3T wastewater (40.733,-73.9 (22 km, 0.004 ppm); prior cell M3T wastewater (40.652,-73.8 (13 km, 0.001 ppm); prior cell M3T wastewater (40.832,-74.0 (36 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (27 km, 0.005 ppm, rot -5°×1); prior cell M3T wastewater (40.715,-74.1 (34 km, 0.004 ppm, rot +30°×1.25); prior cell M3T wastewater (40.805,-73.8 (27 km, 0.003 ppm, rot -15°×1)
+20230728_1#44  spike - n= 1 peak -0.028 ppm (4.7σ) leg 0 @(40.584,-73.752) lag +8 km r=0.31
+     IN: prior cell M3T wastewater (40.733,-73.9 (23 km, 0.003 ppm); prior cell M3T wastewater (40.787,-73.9 (27 km, 0.001 ppm); prior cell M3T wastewater (40.823,-73.9 (31 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.715,-74.1 (35 km, 0.004 ppm, rot +30°×1.25); prior cell M3T wastewater (40.805,-73.8 (26 km, 0.003 ppm, rot -15°×1); prior cell M3T wastewater (40.805,-73.8 (27 km, 0.003 ppm, rot -15°×1.25)
+20230728_1#45  spike - n= 1 peak -0.022 ppm (3.7σ) leg 0 @(40.612,-73.669) lag +8 km r=0.31
+     IN: prior cell M3T wastewater (40.805,-73.8 (27 km, 0.002 ppm); prior cell M3T wastewater (40.805,-73.8 (28 km, 0.002 ppm); prior cell M3T wastewater (40.787,-73.9 (29 km, 0.001 ppm)
+     NEAR: prior cell M3T wastewater (40.652,-73.8 (19 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill Edgemere Landfill (8 km, 0.000 ppm, rot +30°×1); prior cell M3T wastewater (40.706,-73.9 (29 km, 0.000 ppm, rot +30°×1.25)
+20230728_1#46  plume + n= 5 peak +0.031 ppm (5.2σ) leg 0 @(40.635,-73.601) lag +9 km r=0.30
+     IN: prior cell M3T wastewater (40.805,-73.8 (28 km, 0.001 ppm); prior cell M3T wastewater (40.805,-73.8 (29 km, 0.001 ppm); prior cell M3T wastewater (40.787,-73.9 (30 km, 0.001 ppm)
+     NEAR: prior cell M3T wastewater (40.715,-74.1 (43 km, 0.001 ppm, rot +25°×1); prior cell M3T wastewater (40.652,-73.8 (22 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill Edgemere Landfill (11 km, 0.000 ppm, rot +30°×1.25)
+20230728_1#47  plume - n= 4 peak -0.031 ppm (5.3σ) leg 0 @(40.695,-73.432) lag +7 km r=0.42
+     IN: prior cell M3T landfill (40.742,-73.457 (6 km, 0.000 ppm); prior cell M3T wastewater (40.904,-73.8 (45 km, 0.000 ppm); GHGRP landfill Croton Landfill (67 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (42 km, 0.002 ppm, rot +30°×1.25); prior cell M3T wastewater (40.733,-73.9 (42 km, 0.002 ppm, rot +30°×1.25); prior cell M3T wastewater (40.778,-73.8 (39 km, 0.001 ppm, rot +30°×1.25)
+20230728_1#48  plume + n= 4 peak +0.037 ppm (6.2σ) leg 0 @(40.787,-73.159) lag +5 km r=0.34
+     IN: GHGRP landfill Croton Landfill (73 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (72 km, 0.000 ppm); GHGRP combustion WHEELABRATOR WESTCHESTER LP (82 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.904,-73.8 (57 km, 0.000 ppm, rot +30°×0.75); prior cell M3T wastewater (40.805,-73.8 (53 km, 0.000 ppm, rot +30°×0.75); GHGRP landfill Blydenbugh Road Landfill (6 km, 0.000 ppm, rot +30°×0.75)
+20230728_1#49  spike + n= 1 peak +0.025 ppm (4.2σ) leg 1 @(40.558,-74.002) lag +1 km r=0.32
+     IN: prior cell M3T wastewater (40.715,-74.1 (21 km, 0.004 ppm); prior cell M3T landfill (40.742,-74.132 (23 km, 0.001 ppm); GHGRP landfill Kearny MSLA : 1-D Landfill (24 km, 0.001 ppm)
+     NEAR: prior cell M3T wastewater (40.634,-74.0 (9 km, 0.004 ppm, rot -5°×1.25); prior cell M3T wastewater (40.634,-74.1 (13 km, 0.001 ppm, rot +25°×1.25); GHGRP landfill NJMC 1-E Landfill (26 km, 0.001 ppm, rot -10°×1.25)
+20230728_1#50  spike + n= 1 peak +0.024 ppm (4.1σ) leg 1 @(40.517,-74.121) lag +1 km r=0.38
+     IN: GHGRP landfill Brookfield Avenue Landfill (6 km, 0.000 ppm); prior cell M3T wastewater (40.643,-74.2 (16 km, 0.000 ppm); prior cell M3T wastewater (40.607,-74.2 (13 km, 0.000 ppm)
+     NEAR: GHGRP landfill Fresh Kills Landfill (8 km, 0.015 ppm, rot +20°×1.25); prior cell M3T landfill (40.562,-74.195 (8 km, 0.011 ppm, rot +25°×1.25); prior cell M3T wastewater (40.715,-74.1 (22 km, 0.003 ppm, rot -30°×1.25)
+20230728_1#51  spike - n= 2 peak -0.032 ppm (5.4σ) leg 2 @(40.311,-74.777) lag -8 km r=0.55
+     IN: prior cell M3T landfill (40.670,-75.230 (55 km, 0.000 ppm); prior cell M3T landfill (40.670,-75.239 (56 km, 0.000 ppm); GHGRP landfill CHRIN BROTHERS LANDFILL (55 km, 0.000 ppm)
+     NEAR: prior cell M3T natural_gas (40.535,-74. (25 km, 0.000 ppm, rot -30°×1.25); GHGRP landfill SUSSEX CNTY MUA SLF 1E (86 km, 0.000 ppm, rot -30°×1.25); prior cell M3T landfill (40.364,-75.716 (80 km, 0.000 ppm, rot +30°×1.25)
+20230728_1#52  spike - n= 2 peak -0.025 ppm (4.1σ) leg 2 @(40.534,-74.241) lag +1 km r=0.30
+     IN: GHGRP landfill LINDEN CITY SLF (7 km, 0.000 ppm); prior cell M3T natural_gas (40.607,-74. (8 km, 0.000 ppm); prior cell M3T wastewater (40.607,-74.2 (8 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.643,-74.2 (12 km, 0.000 ppm, rot -30°×1.25); GHGRP landfill GRAND CTL SANI (93 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill Orange County Landfill (97 km, 0.000 ppm, rot -30°×1.25)
+20230728_1#53  spike + n= 1 peak +0.037 ppm (6.2σ) leg 4 @(40.745,-73.994) lag -8 km r=0.22
+     IN: prior cell M3T wastewater (40.760,-74.0 (4 km, 0.000 ppm); prior cell M3T natural_gas (40.805,-74. (9 km, 0.000 ppm); prior cell M3T natural_gas (40.805,-74. (9 km, 0.000 ppm)
+     NEAR: GHGRP landfill Kearny MSLA : 1-D Landfill (12 km, 0.001 ppm, rot +30°×1.25); prior cell M3T natural_gas (40.733,-73. (1 km, 0.001 ppm, rot +30°×1.25); prior cell M3T landfill (40.742,-74.132 (12 km, 0.001 ppm, rot +30°×1.25)
+20230728_1#54  spike - n= 1 peak -0.022 ppm (3.7σ) leg 4 @(40.790,-73.864) lag -8 km r=0.16
+     IN: prior cell M3T wastewater (40.805,-73.8 (2 km, 0.003 ppm); prior cell M3T wastewater (40.805,-73.8 (2 km, 0.002 ppm); prior cell M3T wastewater (40.787,-73.9 (5 km, 0.001 ppm)
+     NEAR: GHGRP landfill Kearny MSLA : 1-D Landfill (23 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (40.742,-74.132 (23 km, 0.000 ppm, rot +30°×1.25); prior cell M3T natural_gas (40.805,-74. (17 km, 0.000 ppm, rot +30°×1.25)
+20230728_1#55  spike - n= 1 peak -0.030 ppm (5.1σ) leg 4 @(40.830,-73.746) lag -8 km r=0.17
+     IN: prior cell M3T wastewater (40.904,-73.8 (15 km, 0.001 ppm); prior cell M3T landfill (40.859,-73.817 (7 km, 0.000 ppm); GHGRP landfill Orange County Landfill (83 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.823,-73.9 (17 km, 0.001 ppm, rot +30°×1.25); prior cell M3T wastewater (40.787,-73.9 (16 km, 0.001 ppm, rot +30°×1.25); prior cell M3T wastewater (40.832,-74.0 (24 km, 0.000 ppm, rot +30°×1)
+20230728_1#56  spike + n= 2 peak +0.047 ppm (7.9σ) leg 4 @(40.901,-73.549) lag -9 km r=0.16
+     IN: GHGRP landfill Croton Landfill (43 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (43 km, 0.000 ppm); prior cell M3T wastewater (41.048,-73.9 (37 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.805,-73.8 (29 km, 0.001 ppm, rot +30°×0.75); prior cell M3T wastewater (40.805,-73.8 (29 km, 0.000 ppm, rot +30°×0.75); prior cell M3T wastewater (40.823,-73.9 (34 km, 0.000 ppm, rot +30°×1)
+20230728_1#57  spike - n= 1 peak -0.021 ppm (3.6σ) leg 5 @(41.288,-72.582) lag -8 km r=0.22
+     IN: prior cell M3T landfill (41.516,-72.827 (32 km, 0.000 ppm); prior cell M3T landfill (41.363,-72.872 (26 km, 0.000 ppm); prior cell M3T wastewater (41.444,-72.8 (27 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (41.579,-72.656 (33 km, 0.000 ppm, rot -30°×1); prior cell M3T wastewater (41.732,-72.6 (49 km, 0.000 ppm, rot -30°×1.25); GHGRP landfill MANCHESTER LANDFILL (54 km, 0.000 ppm, rot -30°×1.25)
+20230728_1#58  spike - n= 1 peak -0.032 ppm (5.5σ) leg 5 @(40.912,-73.689) lag -3 km r=0.63
+     IN: prior cell M3T wastewater (41.048,-73.9 (26 km, 0.000 ppm); GHGRP landfill AL TURI LANDFILL & LFGTE FAC (79 km, 0.000 ppm); GHGRP landfill Orange County Landfill (80 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.904,-73.8 (18 km, 0.002 ppm, rot +30°×1.25); prior cell M3T wastewater (40.949,-73.7 (6 km, 0.001 ppm, rot -30°×1.25); prior cell M3T wastewater (40.913,-73.7 (6 km, 0.001 ppm, rot +10°×1.25)
+20230728_1#59  plume + n= 3 peak +0.055 ppm (9.2σ) leg 5 @(40.835,-73.906) lag -3 km r=0.63
+     IN: prior cell M3T wastewater (40.823,-73.9 (3 km, 0.001 ppm); prior cell M3T natural_gas (40.832,-73. (0 km, 0.000 ppm); prior cell M3T natural_gas (40.859,-73. (3 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.904,-73.8 (7 km, 0.000 ppm, rot -30°×1); prior cell M3T landfill (41.408,-74.393 (75 km, 0.000 ppm, rot -10°×1.25); GHGRP landfill Orange County Landfill (75 km, 0.000 ppm, rot -10°×1.25)
+20230728_1#60  spike + n= 1 peak +0.022 ppm (3.8σ) leg 5 @(40.764,-74.115) lag -3 km r=0.63
+     IN: GHGRP landfill NJMC 1-E Landfill (1 km, 0.000 ppm); GHGRP landfill SUSSEX CNTY MUA SLF 1E (60 km, 0.000 ppm); GHGRP landfill KINGSLAND LANDFILL (3 km, 0.000 ppm)
+     NEAR: GHGRP landfill AL TURI LANDFILL & LFGTE FAC (74 km, 0.001 ppm, rot -25°×1.25); GHGRP landfill Orange County Landfill (74 km, 0.001 ppm, rot -25°×1.25); prior cell M3T landfill (41.408,-74.393 (75 km, 0.001 ppm, rot -25°×1.25)
+20230728_1#61  spike + n= 1 peak +0.024 ppm (4.0σ) leg 6 @(41.329,-72.634) lag +8 km r=0.31
+     IN: prior cell M3T landfill (41.363,-72.872 (20 km, 0.000 ppm); prior cell M3T landfill (41.516,-72.827 (26 km, 0.000 ppm); prior cell M3T landfill (41.579,-73.016 (42 km, 0.000 ppm)
+     NEAR: GHGRP landfill Orange County Landfill (147 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill AL TURI LANDFILL & LFGTE FAC (146 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (41.408,-74.393 (147 km, 0.000 ppm, rot +30°×1.25)
+20230728_1#62  spike + n= 1 peak +0.024 ppm (4.1σ) leg 6 @(41.345,-72.586) lag +8 km r=0.31
+     IN: prior cell M3T landfill (41.516,-72.827 (28 km, 0.000 ppm); prior cell M3T wastewater (41.444,-72.8 (24 km, 0.000 ppm); prior cell M3T landfill (41.579,-73.016 (44 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (41.327,-72.881 (25 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill AL TURI LANDFILL & LFGTE FAC (149 km, 0.000 ppm, rot +25°×1.25); prior cell M3T landfill (41.579,-72.656 (27 km, 0.000 ppm, rot -30°×0.75)
+20230728_1#63  spike + n= 1 peak +0.022 ppm (3.7σ) leg 7 @(41.099,-73.496) lag -4 km r=0.23
+     IN: GHGRP landfill Croton Landfill (35 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (35 km, 0.000 ppm); GHGRP landfill Orange County Landfill (82 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.904,-73.8 (40 km, 0.000 ppm, rot +20°×1.25); prior cell M3T wastewater (40.805,-73.8 (45 km, 0.000 ppm, rot +30°×1.25); prior cell M3T wastewater (40.805,-73.8 (46 km, 0.000 ppm, rot +30°×1.25)
+20230728_2#64  plume + n= 4 peak +0.034 ppm (6.3σ) leg 0 @(40.283,-74.599) lag +0 km r=0.35
+     IN: GHGRP landfill Pioneer Crossing Landfill (102 km, 0.000 ppm); prior cell M3T landfill (40.364,-75.716 (94 km, 0.000 ppm); GHGRP landfill Bethlehem Landfill Company (70 km, 0.000 ppm)
+     NEAR: GHGRP landfill GROWS LDFL WASTE MGMT (19 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill CONESTOGA LANDFILL (110 km, 0.000 ppm, rot +25°×1.25); prior cell M3T landfill (40.121,-75.896 (110 km, 0.000 ppm, rot +25°×1.25)
+20230728_2#65  spike - n= 2 peak -0.023 ppm (4.2σ) leg 0 @(40.325,-74.486) lag -8 km r=0.34
+     IN: GHGRP landfill Bethlehem Landfill Company (76 km, 0.000 ppm); prior cell M3T natural_gas (40.337,-74. (21 km, 0.000 ppm); GHGRP landfill CHRIN BROTHERS LANDFILL (73 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (40.157,-74.771 (30 km, 0.001 ppm, rot +30°×1); GHGRP landfill GROWS LDFL WASTE MGMT (30 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill CONESTOGA LANDFILL (121 km, 0.000 ppm, rot +25°×1.25)
+20230728_2#66  spike + n= 2 peak +0.027 ppm (5.0σ) leg 0 @(40.351,-74.419) lag +0 km r=0.31
+     IN: GHGRP landfill Bethlehem Landfill Company (80 km, 0.000 ppm); prior cell M3T landfill (40.625,-75.302 (80 km, 0.000 ppm); prior cell M3T landfill (40.661,-75.239 (77 km, 0.000 ppm)
+     NEAR: GHGRP landfill GROWS LDFL WASTE MGMT (36 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill CONESTOGA LANDFILL (127 km, 0.000 ppm, rot +25°×1.25); prior cell M3T landfill (40.121,-75.896 (127 km, 0.000 ppm, rot +25°×1.25)
+20230728_2#67  spike - n= 1 peak -0.025 ppm (4.5σ) leg 0 @(40.375,-74.356) lag -8 km r=0.33
+     IN: GHGRP landfill Bethlehem Landfill Company (85 km, 0.000 ppm); GHGRP landfill CHRIN BROTHERS LANDFILL (81 km, 0.000 ppm); GHGRP landfill Pioneer Crossing Landfill (124 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (40.157,-74.771 (43 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill GROWS LDFL WASTE MGMT (43 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill CONESTOGA LANDFILL (134 km, 0.000 ppm, rot +30°×1.25)
+20230728_2#68  spike + n= 1 peak +0.020 ppm (3.7σ) leg 0 @(40.443,-74.158) lag -1 km r=0.25
+     IN: GHGRP landfill Middlesex County Landfill (20 km, 0.000 ppm); prior cell M3T landfill (40.472,-74.393 (20 km, 0.000 ppm); GHGRP landfill CHRIN BROTHERS LANDFILL (94 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (40.157,-74.771 (61 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill GROWS LDFL WASTE MGMT (61 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill Pioneer Crossing Landfill (142 km, 0.000 ppm, rot +20°×1.25)
+20230728_2#69  spike + n= 1 peak +0.035 ppm (6.4σ) leg 0 @(40.472,-74.073) lag -8 km r=0.17
+     IN: GHGRP landfill Middlesex County Landfill (27 km, 0.001 ppm); prior cell M3T landfill (40.472,-74.393 (27 km, 0.001 ppm); prior cell M3T wastewater (40.481,-74.3 (19 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (40.157,-74.771 (69 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill GROWS LDFL WASTE MGMT (69 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill BURLINGTON CNTY RESOURCE REC (73 km, 0.000 ppm, rot +30°×1.25)
+20230728_2#70  plume - n= 3 peak -0.036 ppm (6.5σ) leg 0 @(40.751,-73.274) lag -8 km r=0.26
+     IN: prior cell M3T wastewater (40.787,-73.9 (54 km, 0.001 ppm); prior cell M3T wastewater (40.733,-73.9 (56 km, 0.001 ppm); prior cell M3T wastewater (40.805,-73.8 (51 km, 0.001 ppm)
+     NEAR: GHGRP landfill Fresh Kills Landfill (79 km, 0.001 ppm, rot +25°×1.25); prior cell M3T landfill (40.562,-74.195 (79 km, 0.001 ppm, rot +25°×1.25); GHGRP landfill Middlesex County Landfill (98 km, 0.000 ppm, rot +30°×1.25)
+20230728_2#71  spike - n= 2 peak -0.032 ppm (5.8σ) leg 0 @(40.811,-73.095) lag +8 km r=0.26
+     IN: prior cell M3T wastewater (40.787,-73.9 (69 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (65 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (66 km, 0.000 ppm)
+     NEAR: GHGRP landfill Fresh Kills Landfill (96 km, 0.000 ppm, rot +25°×1.25); prior cell M3T landfill (40.562,-74.195 (96 km, 0.000 ppm, rot +25°×1.25); prior cell M3T wastewater (40.490,-74.3 (107 km, 0.000 ppm, rot +30°×1.25)
+20230728_2#72  spike + n= 1 peak +0.020 ppm (3.7σ) leg 0 @(40.843,-72.997) lag -8 km r=0.26
+     IN: prior cell M3T wastewater (40.805,-73.8 (74 km, 0.000 ppm); prior cell M3T wastewater (40.904,-73.8 (76 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (74 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.733,-73.9 (81 km, 0.001 ppm, rot +5°×1.25); prior cell M3T wastewater (40.715,-74.1 (97 km, 0.001 ppm, rot +25°×1.25); GHGRP landfill Kearny MSLA : 1-D Landfill (96 km, 0.000 ppm, rot +15°×1.25)
+20230728_2#73  spike - n= 1 peak -0.021 ppm (3.8σ) leg 0 @(40.886,-72.867) lag +7 km r=0.14
+     IN: prior cell M3T wastewater (40.787,-73.9 (90 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (85 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (86 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.733,-73.9 (92 km, 0.000 ppm, rot +25°×1); prior cell M3T wastewater (40.715,-74.1 (108 km, 0.000 ppm, rot +25°×1.25); GHGRP landfill Fresh Kills Landfill (117 km, 0.000 ppm, rot +30°×1.25)
+20230728_2#74  plume + n= 4 peak +0.060 ppm (11.0σ) leg 1 @(40.967,-72.810) lag +4 km r=0.10
+     IN: GHGRP landfill Croton Landfill (93 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (93 km, 0.000 ppm); prior cell M3T landfill (40.886,-73.286 (39 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.715,-74.1 (113 km, 0.000 ppm, rot +25°×1.25); prior cell M3T wastewater (40.787,-73.9 (94 km, 0.000 ppm, rot +25°×1); prior cell M3T wastewater (40.733,-73.9 (97 km, 0.000 ppm, rot +30°×1)
+20230728_2#75  spike - n= 2 peak -0.032 ppm (5.9σ) leg 1 @(40.948,-72.866) lag +4 km r=0.12
+     IN: GHGRP landfill Croton Landfill (90 km, 0.000 ppm); prior cell M3T landfill (41.192,-73.889 (90 km, 0.000 ppm); prior cell M3T wastewater (40.904,-73.8 (86 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.733,-73.9 (93 km, 0.001 ppm, rot +30°×1); prior cell M3T wastewater (40.787,-73.9 (90 km, 0.001 ppm, rot +30°×1); prior cell M3T wastewater (40.715,-74.1 (109 km, 0.000 ppm, rot +30°×1.25)
+20230728_2#76  spike + n= 1 peak +0.020 ppm (3.7σ) leg 1 @(40.775,-73.373) lag -2 km r=0.14
+     IN: prior cell M3T wastewater (40.787,-73.9 (47 km, 0.001 ppm); prior cell M3T wastewater (40.733,-73.9 (48 km, 0.001 ppm); prior cell M3T wastewater (40.805,-73.8 (43 km, 0.001 ppm)
+     NEAR: GHGRP landfill Middlesex County Landfill (92 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (40.472,-74.393 (92 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (40.256,-74.105 (84 km, 0.000 ppm, rot +30°×1.25)
+20230728_2#77  spike + n= 1 peak +0.022 ppm (4.0σ) leg 1 @(40.648,-73.740) lag -8 km r=0.44
+     IN: GHGRP landfill Fresh Kills Landfill (39 km, 0.000 ppm); prior cell M3T wastewater (40.634,-74.0 (25 km, 0.000 ppm); prior cell M3T wastewater (40.715,-74.1 (34 km, 0.000 ppm)
+     NEAR: GHGRP landfill MONMOUTH COUNTY RECLAMATION  (54 km, 0.001 ppm, rot +30°×1.25); prior cell M3T landfill (40.256,-74.105 (53 km, 0.001 ppm, rot +30°×1.25); prior cell M3T wastewater (40.733,-73.9 (20 km, 0.001 ppm, rot -30°×1)
+20230728_2#78  spike - n= 2 peak -0.026 ppm (4.8σ) leg 1 @(40.626,-73.800) lag -7 km r=0.48
+     IN: GHGRP landfill Fresh Kills Landfill (33 km, 0.001 ppm); prior cell M3T wastewater (40.598,-73.9 (11 km, 0.000 ppm); prior cell M3T landfill (40.562,-74.195 (34 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (40.256,-74.105 (48 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill MONMOUTH COUNTY RECLAMATION  (49 km, 0.001 ppm, rot +30°×1.25); prior cell M3T wastewater (40.652,-73.8 (8 km, 0.000 ppm, rot -30°×0.75)
+20230728_2#79  spike + n= 2 peak +0.044 ppm (8.0σ) leg 3 @(40.600,-74.236) lag +5 km r=0.42
+     IN: GHGRP landfill CHRIN BROTHERS LANDFILL (84 km, 0.000 ppm); prior cell M3T landfill (40.661,-75.230 (84 km, 0.000 ppm); prior cell M3T landfill (40.661,-75.239 (85 km, 0.000 ppm)
+     NEAR: GHGRP landfill Pioneer Crossing Landfill (138 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill Middlesex County Landfill (19 km, 0.000 ppm, rot +30°×1); prior cell M3T landfill (40.472,-74.393 (19 km, 0.000 ppm, rot +30°×1)
+20230728_2#80  spike - n= 1 peak -0.021 ppm (3.8σ) leg 5 @(41.018,-73.388) lag +6 km r=0.24
+     IN: prior cell M3T wastewater (41.048,-73.9 (47 km, 0.000 ppm); prior cell M3T wastewater (40.904,-73.8 (45 km, 0.000 ppm); prior cell M3T wastewater (40.913,-73.7 (34 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (52 km, 0.001 ppm, rot +25°×1.25); prior cell M3T wastewater (40.733,-73.9 (56 km, 0.001 ppm, rot +30°×1.25); prior cell M3T wastewater (40.805,-73.8 (48 km, 0.001 ppm, rot +25°×1.25)
+20230728_2#81  spike + n= 1 peak +0.025 ppm (4.5σ) leg 5 @(40.914,-73.691) lag -2 km r=0.13
+     IN: prior cell M3T wastewater (40.904,-73.8 (17 km, 0.001 ppm); prior cell M3T wastewater (40.913,-73.7 (6 km, 0.000 ppm); GHGRP landfill SUSSEX CNTY MUA SLF 1E (85 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (24 km, 0.001 ppm, rot +30°×1); prior cell M3T wastewater (40.823,-73.9 (24 km, 0.001 ppm, rot +20°×1.25); prior cell M3T wastewater (40.715,-74.1 (43 km, 0.001 ppm, rot +30°×1.25)
+20230728_2#82  spike + n= 1 peak +0.029 ppm (5.3σ) leg 5 @(40.889,-73.760) lag -2 km r=0.15
+     IN: prior cell M3T wastewater (40.904,-73.8 (12 km, 0.000 ppm); GHGRP landfill SUSSEX CNTY MUA SLF 1E (80 km, 0.000 ppm); prior cell M3T wastewater (40.832,-74.0 (24 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.787,-73.9 (18 km, 0.001 ppm, rot +30°×1.25); prior cell M3T wastewater (40.715,-74.1 (37 km, 0.001 ppm, rot +30°×1.25); prior cell M3T wastewater (40.823,-73.9 (18 km, 0.001 ppm, rot +20°×1.25)
+20230728_2#83  spike + n= 1 peak +0.020 ppm (3.7σ) leg 6 @(41.001,-73.606) lag +3 km r=0.22
+     IN: prior cell M3T wastewater (40.985,-73.6 (5 km, 0.000 ppm); GHGRP landfill SUSSEX CNTY MUA SLF 1E (91 km, 0.000 ppm); prior cell M3T landfill (41.093,-74.672 (90 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.715,-74.1 (54 km, 0.001 ppm, rot +30°×1.25); prior cell M3T wastewater (40.823,-73.9 (35 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill Kearny MSLA : 1-D Landfill (53 km, 0.000 ppm, rot +30°×1.25)
+20230728_2#84  spike + n= 2 peak +0.023 ppm (4.1σ) leg 7 @(41.063,-73.605) lag -5 km r=0.24
+     IN: prior cell M3T wastewater (41.048,-73.9 (28 km, 0.000 ppm); GHGRP landfill SUSSEX CNTY MUA SLF 1E (90 km, 0.000 ppm); prior cell M3T landfill (41.093,-74.672 (89 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.904,-73.8 (30 km, 0.001 ppm, rot +30°×1.25); GHGRP landfill Kearny MSLA : 1-D Landfill (56 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (40.742,-74.132 (56 km, 0.000 ppm, rot +30°×1.25)
+20230805#85    spike - n= 2 peak -0.022 ppm (3.9σ) leg 0 @(40.412,-74.253) lag +0 km r=0.34
+     IN: GHGRP landfill Fresh Kills Landfill (17 km, 0.001 ppm); prior cell M3T landfill (40.562,-74.195 (17 km, 0.001 ppm); GHGRP landfill LINDEN CITY SLF (21 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.733,-73.9 (44 km, 0.001 ppm, rot -30°×1.25); prior cell M3T wastewater (40.634,-74.0 (30 km, 0.001 ppm, rot -30°×1.25); prior cell M3T wastewater (40.787,-73.9 (50 km, 0.001 ppm, rot -30°×1.25)
+20230805#86    spike + n= 2 peak +0.022 ppm (4.0σ) leg 0 @(40.422,-74.217) lag +0 km r=0.27
+     IN: GHGRP landfill Fresh Kills Landfill (16 km, 0.001 ppm); prior cell M3T landfill (40.562,-74.195 (15 km, 0.001 ppm); prior cell M3T wastewater (40.643,-74.2 (24 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.733,-73.9 (41 km, 0.001 ppm, rot -30°×1.25); prior cell M3T wastewater (40.787,-73.9 (47 km, 0.001 ppm, rot -30°×1.25); prior cell M3T wastewater (40.634,-74.0 (28 km, 0.001 ppm, rot -30°×1.25)
+20230805#87    spike - n= 1 peak -0.021 ppm (3.8σ) leg 0 @(40.587,-73.739) lag +4 km r=0.19
+     IN: prior cell M3T wastewater (40.805,-73.8 (27 km, 0.001 ppm); prior cell M3T wastewater (40.805,-73.8 (27 km, 0.000 ppm); prior cell M3T wastewater (40.733,-73.9 (24 km, 0.000 ppm)
+     NEAR: GHGRP landfill Edgemere Landfill (3 km, 0.002 ppm, rot +25°×1.25); GHGRP combustion REWORLD HEMPSTEAD (21 km, 0.000 ppm, rot -30°×1.25); prior cell M3T landfill (40.814,-73.664 (26 km, 0.000 ppm, rot -25°×1.25)
+20230805#88    plume - n= 4 peak -0.032 ppm (5.7σ) leg 1 @(41.037,-72.513) lag -2 km r=0.56
+     IN: prior cell M3T natural_gas (41.237,-73. (52 km, 0.000 ppm); prior cell M3T landfill (41.264,-73.097 (53 km, 0.000 ppm); prior cell M3T wastewater (41.282,-72.9 (41 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (41.363,-72.872 (46 km, 0.000 ppm, rot -15°×1.25); prior cell M3T landfill (41.327,-72.881 (43 km, 0.000 ppm, rot -10°×1.25); prior cell M3T landfill (41.516,-72.827 (58 km, 0.000 ppm, rot -30°×1.25)
+20230805#89    spike + n= 1 peak +0.021 ppm (3.8σ) leg 1 @(40.628,-73.806) lag +8 km r=0.22
+     IN: prior cell M3T wastewater (40.661,-73.8 (4 km, 0.001 ppm); prior cell M3T wastewater (40.670,-73.8 (5 km, 0.001 ppm); prior cell M3T wastewater (40.904,-73.8 (32 km, 0.000 ppm)
+     NEAR: GHGRP landfill MONMOUTH COUNTY RECLAMATION  (49 km, 0.000 ppm, rot +25°×0.75); prior cell M3T landfill (40.256,-74.105 (48 km, 0.000 ppm, rot +25°×0.75); GHGRP landfill AL TURI LANDFILL & LFGTE FAC (99 km, 0.000 ppm, rot +20°×1)
+20230805#90    spike + n= 1 peak +0.025 ppm (4.5σ) leg 1 @(40.410,-74.422) lag +1 km r=0.67
+     IN: GHGRP landfill Middlesex County Landfill (7 km, 0.001 ppm); prior cell M3T landfill (40.472,-74.393 (7 km, 0.001 ppm); GHGRP landfill GROWS LDFL WASTE MGMT (41 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.715,-74.1 (42 km, 0.001 ppm, rot -30°×1); prior cell M3T landfill (40.742,-74.132 (44 km, 0.001 ppm, rot -30°×1.25); GHGRP landfill Kearny MSLA : 1-D Landfill (45 km, 0.001 ppm, rot -25°×1.25)
+20230805#91    spike + n= 1 peak +0.025 ppm (4.4σ) leg 5 @(40.932,-73.629) lag +5 km r=0.19
+     IN: prior cell M3T natural_gas (41.381,-73. (50 km, 0.000 ppm); prior cell M3T natural_gas (41.390,-73. (51 km, 0.000 ppm); prior cell M3T natural_gas (41.687,-73. (84 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (41.426,-73.916 (60 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (41.552,-73.412 (71 km, 0.000 ppm, rot -25°×1); GHGRP landfill Croton Landfill (36 km, 0.000 ppm, rot +30°×0.75)
+20230805#92    spike - n= 1 peak -0.027 ppm (4.9σ) leg 8 @(40.844,-73.710) lag +6 km r=0.41
+     IN: prior cell M3T wastewater (40.949,-73.7 (12 km, 0.000 ppm); prior cell M3T natural_gas (41.687,-73. (94 km, 0.000 ppm); GHGRP landfill AL TURI LANDFILL & LFGTE FAC (84 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (41.048,-73.9 (30 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (41.777,-73.124 (114 km, 0.000 ppm, rot -25°×0.75); prior cell M3T landfill (41.219,-73.961 (47 km, 0.000 ppm, rot +30°×1.25)
+20230805#93    spike - n= 1 peak -0.024 ppm (4.4σ) leg 9 @(41.123,-72.695) lag +0 km r=0.60
+     IN: prior cell M3T landfill (41.363,-72.872 (30 km, 0.000 ppm); prior cell M3T landfill (41.327,-72.881 (27 km, 0.000 ppm); prior cell M3T wastewater (41.444,-72.8 (37 km, 0.000 ppm)
+     NEAR: GHGRP landfill MANCHESTER LANDFILL (73 km, 0.000 ppm, rot -25°×1.25); prior cell M3T landfill (41.777,-72.566 (73 km, 0.000 ppm, rot -25°×1.25); prior cell M3T landfill (41.579,-72.656 (50 km, 0.000 ppm, rot -20°×1.25)
+20230805#94    spike - n= 1 peak -0.023 ppm (4.1σ) leg 9 @(40.997,-73.089) lag +2 km r=0.31
+     IN: prior cell M3T natural_gas (41.237,-73. (26 km, 0.000 ppm); prior cell M3T landfill (41.264,-73.097 (29 km, 0.000 ppm); prior cell M3T wastewater (41.525,-73.0 (58 km, 0.000 ppm)
+     NEAR: GHGRP landfill MANCHESTER LANDFILL (96 km, 0.000 ppm, rot -25°×1.25); prior cell M3T landfill (41.777,-72.566 (97 km, 0.000 ppm, rot -25°×1.25); prior cell M3T wastewater (41.282,-72.9 (35 km, 0.000 ppm, rot -25°×1.25)
+20230805#95    spike + n= 2 peak +0.022 ppm (3.9σ) leg 9 @(40.848,-73.522) lag +7 km r=0.46
+     IN: prior cell M3T natural_gas (41.687,-73. (93 km, 0.000 ppm); prior cell M3T landfill (41.552,-73.412 (78 km, 0.000 ppm); prior cell M3T wastewater (41.408,-73.4 (62 km, 0.000 ppm)
+     NEAR: GHGRP landfill Croton Landfill (49 km, 0.000 ppm, rot +30°×1); prior cell M3T landfill (41.192,-73.889 (49 km, 0.000 ppm, rot +30°×1); GHGRP landfill AL TURI LANDFILL & LFGTE FAC (94 km, 0.000 ppm, rot +30°×1)
+20230805#96    spike - n= 1 peak -0.024 ppm (4.3σ) leg 9 @(40.758,-73.779) lag -3 km r=0.45
+     IN: prior cell M3T wastewater (40.805,-73.8 (10 km, 0.000 ppm); prior cell M3T wastewater (40.805,-73.8 (9 km, 0.000 ppm); prior cell M3T landfill (40.859,-73.817 (12 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (41.264,-73.097 (80 km, 0.000 ppm, rot -30°×1.25); prior cell M3T landfill (41.777,-73.124 (125 km, 0.000 ppm, rot -25°×0.75); prior cell M3T landfill (41.552,-73.412 (93 km, 0.000 ppm, rot -25°×1)
+20230805#97    plume + n= 3 peak +0.026 ppm (4.7σ) leg 9 @(40.710,-73.922) lag -2 km r=0.49
+     IN: prior cell M3T wastewater (40.733,-73.9 (3 km, 0.004 ppm); prior cell M3T wastewater (40.787,-73.9 (8 km, 0.002 ppm); prior cell M3T wastewater (40.805,-73.8 (10 km, 0.001 ppm)
+     NEAR: GHGRP landfill SULLIVAN COUNTY LANDFILL (121 km, 0.000 ppm, rot +30°×1.25); prior cell M3T wastewater (40.670,-73.8 (10 km, 0.000 ppm, rot -30°×1.25); prior cell M3T wastewater (40.661,-73.8 (10 km, 0.000 ppm, rot -30°×1.25)
+20230809#98    spike + n= 1 peak +0.025 ppm (4.4σ) leg 0 @(41.175,-73.625) lag +7 km r=0.30
+     IN: prior cell M3T landfill (41.426,-73.916 (37 km, 0.000 ppm); GHGRP landfill SULLIVAN COUNTY LANDFILL (101 km, 0.000 ppm); prior cell M3T wastewater (41.498,-74.0 (48 km, 0.000 ppm)
+     NEAR: GHGRP landfill Croton Landfill (22 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill Orange County Landfill (69 km, 0.000 ppm, rot +20°×1.25); GHGRP landfill AL TURI LANDFILL & LFGTE FAC (68 km, 0.000 ppm, rot +25°×1.25)
+20230809#99    spike + n= 1 peak +0.021 ppm (3.6σ) leg 0 @(41.352,-73.105) lag +8 km r=0.34
+     IN: prior cell M3T landfill (41.552,-73.412 (34 km, 0.000 ppm); prior cell M3T natural_gas (41.687,-73. (54 km, 0.000 ppm); GHGRP landfill WASTE MANAGEMENT OF CT INC N (35 km, 0.000 ppm)
+     NEAR: GHGRP landfill SULLIVAN COUNTY LANDFILL (134 km, 0.000 ppm, rot +30°×1.25); prior cell M3T wastewater (41.408,-73.4 (26 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill AL TURI LANDFILL & LFGTE FAC (106 km, 0.000 ppm, rot +30°×1.25)
+20230809#100   spike - n= 1 peak -0.021 ppm (3.6σ) leg 1 @(41.378,-72.870) lag +8 km r=0.42
+     IN: prior cell M3T wastewater (41.525,-73.0 (22 km, 0.000 ppm); prior cell M3T wastewater (41.480,-73.0 (19 km, 0.000 ppm); prior cell M3T natural_gas (41.687,-73. (69 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (41.579,-73.016 (25 km, 0.000 ppm, rot -15°×1.25); prior cell M3T landfill (41.777,-73.124 (49 km, 0.000 ppm, rot -15°×1.25); prior cell M3T landfill (41.552,-73.412 (49 km, 0.000 ppm, rot +25°×0.75)
+20230809#101   plume + n= 4 peak +0.029 ppm (5.1σ) leg 1 @(40.962,-74.079) lag +0 km r=0.09
+     IN: prior cell M3T wastewater (41.003,-74.1 (6 km, 0.000 ppm); prior cell M3T natural_gas (41.507,-75. (102 km, 0.000 ppm); prior cell M3T wastewater (40.967,-74.1 (2 km, 0.000 ppm)
+     NEAR: GHGRP landfill AL TURI LANDFILL & LFGTE FAC (55 km, 0.000 ppm, rot -25°×1.25); GHGRP landfill Orange County Landfill (55 km, 0.000 ppm, rot -25°×1.25); prior cell M3T landfill (41.408,-74.375 (55 km, 0.000 ppm, rot -25°×1.25)
+20230809#102   spike - n= 2 peak -0.028 ppm (4.9σ) leg 1 @(40.814,-74.498) lag +1 km r=0.25
+     IN: prior cell M3T landfill (41.426,-75.599 (115 km, 0.000 ppm); prior cell M3T landfill (41.426,-75.590 (114 km, 0.000 ppm); GHGRP landfill ALLIANCE SANI LDFL (122 km, 0.000 ppm)
+     NEAR: GHGRP landfill GRAND CTL SANI (64 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill SUSSEX CNTY MUA SLF 1E (34 km, 0.000 ppm, rot -30°×1.25); prior cell M3T landfill (41.093,-74.672 (34 km, 0.000 ppm, rot -30°×1.25)
+20230809#103   spike - n= 1 peak -0.020 ppm (3.5σ) leg 2 @(40.635,-74.822) lag -1 km r=0.53
+     IN: GHGRP landfill GRAND CTL SANI (44 km, 0.000 ppm); prior cell M3T landfill (40.859,-75.257 (44 km, 0.000 ppm); prior cell M3T landfill (40.670,-75.230 (35 km, 0.000 ppm)
+     NEAR: GHGRP landfill Bethlehem Landfill Company (41 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (40.661,-75.239 (35 km, 0.000 ppm, rot +25°×1.25); GHGRP landfill CHRIN BROTHERS LANDFILL (35 km, 0.000 ppm, rot +25°×1.25)
+20230809#104   spike - n= 1 peak -0.025 ppm (4.5σ) leg 3 @(41.231,-72.941) lag +3 km r=0.19
+     IN: prior cell M3T landfill (41.552,-73.412 (53 km, 0.000 ppm); prior cell M3T natural_gas (41.687,-73. (74 km, 0.000 ppm); GHGRP landfill WASTE MANAGEMENT OF CT INC N (54 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (41.264,-73.097 (14 km, 0.000 ppm, rot +20°×1.25); prior cell M3T natural_gas (41.237,-73. (13 km, 0.000 ppm, rot +30°×1.25); prior cell M3T wastewater (41.525,-73.0 (34 km, 0.000 ppm, rot -30°×1.25)
+20230809#105   plume - n= 3 peak -0.023 ppm (4.0σ) leg 3 @(41.148,-73.183) lag +9 km r=0.16
+     IN: prior cell M3T landfill (41.156,-73.214 (2 km, 0.000 ppm); GHGRP combustion Wheelabrator Bridgeport L.P. (2 km, 0.000 ppm); prior cell M3T wastewater (41.165,-73.2 (3 km, 0.000 ppm)
+     NEAR: GHGRP landfill Orange County Landfill (104 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill AL TURI LANDFILL & LFGTE FAC (103 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (41.408,-74.393 (104 km, 0.000 ppm, rot +30°×1.25)
+20230809#106   spike + n= 1 peak +0.021 ppm (3.6σ) leg 3 @(40.607,-74.731) lag -5 km r=-0.03
+     IN: GHGRP landfill GRAND CTL SANI (52 km, 0.000 ppm); prior cell M3T landfill (40.859,-75.257 (52 km, 0.000 ppm); GHGRP landfill CHRIN BROTHERS LANDFILL (43 km, 0.000 ppm)
+     NEAR: GHGRP landfill ALLIANCE SANI LDFL (122 km, 0.000 ppm, rot -15°×1); prior cell M3T landfill (41.399,-75.734 (122 km, 0.000 ppm, rot -15°×1); prior cell M3T natural_gas (40.607,-75. (45 km, 0.000 ppm, rot +30°×1.25)
+20230809#107   spike + n= 1 peak +0.023 ppm (4.1σ) leg 5 @(40.753,-73.974) lag -2 km r=0.27
+     IN: prior cell M3T natural_gas (40.805,-74. (10 km, 0.000 ppm); prior cell M3T natural_gas (40.805,-74. (9 km, 0.000 ppm); prior cell M3T natural_gas (40.760,-73. (1 km, 0.000 ppm)
+     NEAR: GHGRP landfill Kearny MSLA : 1-D Landfill (14 km, 0.001 ppm, rot +30°×1); prior cell M3T landfill (40.742,-74.132 (13 km, 0.001 ppm, rot +30°×1.25); prior cell M3T wastewater (40.751,-74.0 (5 km, 0.000 ppm, rot +25°×1.25)
+20230809#108   spike - n= 1 peak -0.023 ppm (4.0σ) leg 5 @(40.700,-74.125) lag -2 km r=0.31
+     IN: prior cell M3T landfill (41.426,-75.599 (148 km, 0.000 ppm); prior cell M3T landfill (41.426,-75.590 (147 km, 0.000 ppm); GHGRP landfill SUSSEX CNTY MUA SLF 1E (64 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.715,-74.1 (2 km, 0.004 ppm, rot -30°×1); prior cell M3T landfill (40.742,-74.132 (5 km, 0.000 ppm, rot -30°×1.25); GHGRP landfill Kearny MSLA : 1-D Landfill (6 km, 0.000 ppm, rot -30°×1.25)
+20230809#109   plume - n= 3 peak -0.036 ppm (6.3σ) leg 5 @(40.535,-74.589) lag +8 km r=0.27
+     IN: GHGRP landfill GRAND CTL SANI (66 km, 0.000 ppm); prior cell M3T landfill (40.670,-75.230 (55 km, 0.000 ppm); prior cell M3T landfill (40.670,-75.239 (56 km, 0.000 ppm)
+     NEAR: prior cell M3T landfill (40.364,-75.716 (96 km, 0.000 ppm, rot +30°×1.25); GHGRP landfill Pioneer Crossing Landfill (107 km, 0.000 ppm, rot +30°×1.25); prior cell M3T landfill (41.426,-75.590 (130 km, 0.000 ppm, rot -15°×1)
+20230809#110   spike + n= 1 peak +0.021 ppm (3.7σ) leg 8 @(40.501,-74.153) lag -6 km r=0.42
+     IN: GHGRP landfill GRAND CTL SANI (101 km, 0.000 ppm); prior cell M3T landfill (40.823,-75.005 (80 km, 0.000 ppm); prior cell M3T landfill (40.859,-75.257 (101 km, 0.000 ppm)
+     NEAR: prior cell M3T wastewater (40.490,-74.3 (13 km, 0.002 ppm, rot +25°×1.25); prior cell M3T wastewater (40.481,-74.3 (13 km, 0.002 ppm, rot +30°×1.25); GHGRP landfill Middlesex County Landfill (21 km, 0.001 ppm, rot +30°×1.25)
+wrote figures/plume_sources/blobs.csv, candidates.csv, blobs_<flight>.png, top_blobs.png
