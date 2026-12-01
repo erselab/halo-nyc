@@ -1,0 +1,16 @@
+test_group,test,nyc_box_prior_GgYr,nyc_box_posterior_GgYr,nyc_box_posterior_sd_GgYr
+Prior inventory,M3T (reference run),149.07,84.97,7.85
+Prior inventory,EDGAR,73.56,72.98,
+Prior inventory,EPA (GEPA),65.87,64.41,
+Prior correlation length (all categories),5 km,149.07,82.02,
+Prior correlation length (all categories),20 km,149.07,39.7,
+Excluding persistent bad legs,drop |z| > 5 (8 legs),149.07,99.14,8.52
+Excluding persistent bad legs,drop |z| > 3 (14 legs),149.07,100.08,
+Model–data mismatch re-tuned to χ² = 1,all legs,149.07,78.76,7.2
+Model–data mismatch re-tuned to χ² = 1,drop |z| > 5,149.07,84.89,6.72
+"Prior-covariance scale α (best-fit R, all legs)",α = 0.1,149.07,131.13,4.04
+"Prior-covariance scale α (best-fit R, all legs)",α = 0.25,149.07,116.82,5.61
+"Prior-covariance scale α (best-fit R, all legs)",α = 0.5,149.07,102.94,6.97
+"Prior-covariance scale α (best-fit R, all legs)",α = 0.75,149.07,93.65,7.84
+"Prior-covariance scale α (best-fit R, all legs)",α = 1,149.07,86.5,8.5
+"Prior-covariance scale α (best-fit R, all legs)",α = 1.5,149.07,75.64,9.49
