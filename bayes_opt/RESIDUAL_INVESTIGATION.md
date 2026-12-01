@@ -26,7 +26,7 @@ read it first, then use the sections as the evidence trail behind it.
 | `726_2` | explained | leg-offset background correction (§2.2/§3) |
 | `728_1` | open | broad correlation-length-limited gradient (§5); inventory comparison done (§33.2): residual unchanged under EDGAR/EPA, so not a missing prior source |
 | `728_2` | open, partially improved | broad correlation-length-limited gradient, a Long Island sub-cluster; three explanations tested and ruled out (§22); excluding water-affected footprints from the flux fit is the first real *intervention* (not just a correlation) to show a genuine effect on any open flight — RMS −22% (§32.3) |
-| `805` | open | leg-to-leg banding; background modeling exhausted (§12); footprint-resolution ruled out (§20); land/water contrast present but doesn't close it (§28); one of the two larger HRRR-vs-HALO boundary-layer-depth mismatches at receptor resolution (§30.3, corrected from an earlier single-point read that had this backwards); by far the most light-and-erratic modeled wind of the six flights (§31); excluding its water-affected footprints (nearly half its receptors) left it unchanged/slightly worse (§32.3) — a real negative result ruling water-affected transport out as its driver, sharpening §31's wind-instability lead as the most promising remaining one |
+| `805` | open | spikes are not inventory point sources (§35.1); leg-to-leg banding; background modeling exhausted (§12); footprint-resolution ruled out (§20); land/water contrast present but doesn't close it (§28); one of the two larger HRRR-vs-HALO boundary-layer-depth mismatches at receptor resolution (§30.3, corrected from an earlier single-point read that had this backwards); by far the most light-and-erratic modeled wind of the six flights (§31); excluding its water-affected footprints (nearly half its receptors) left it unchanged/slightly worse (§32.3) — a real negative result ruling water-affected transport out as its driver, sharpening §31's wind-instability lead as the most promising remaining one |
 | `809` | explained | footprint-shape/resolution error — genuinely broader intrinsic footprint decay length (§20), now linked to a real mechanism: the deepest boundary layer of the 6 flights, correlating with footprint breadth across all 6 (§29.4), the largest HRRR-vs-HALO depth bias even after correcting to receptor resolution (§30.3), real sub-hourly boundary-layer swings HRRR's hourly cadence cannot represent (§30.2), and the one flight that breaks the SW/NE spatial bias gradient every other flight shares (§30.4) — three independent axes on which `809` is a distinct meteorological regime, not an extreme point on a shared spectrum |
 
 Two candidate explanations remain live for the flights still open
@@ -3592,3 +3592,138 @@ by α, so reproducing it needs `[category_uncertainty] default`,
 `mdm_stddev ≈ 0.025`, `mdm_correlation_length_km = 40`. (3) Tune the Sa scale per
 category (one pass over W) rather than globally. (4) Model the sharp
 excursions explicitly before trusting the tuned R's posterior σ.
+
+## 35. Plume blobs vs. point sources, and which error structure the data want (2026-12-01)
+
+Both analyses use the control bundle (`runs/inv_m3t_6flight`) and the new
+`halo_oe.posthoc` module (exact re-solves from saved factors: derived bundles,
+`FactorSolver`, regional totals and per-leg influence; validated against real
+re-runs in `tests/test_posthoc.py` and on the 6-flight control, where deriving
+the |z|>5 leg exclusion reproduces the real re-run to 10⁻¹⁶). See the README
+section "Re-solving from a bundle without the Jacobians".
+
+### 35.1 Do the residual hot spots come from point sources?
+
+Script: `scripts/plume_source_attribution.py` (`figures/plume_sources/`:
+`blobs.csv`, `candidates.csv`, `blobs_<flight>.png`, `top_blobs.png`).
+
+**Method.** Blobs: per flight in track order, posterior residual minus a
+15-receptor running median, flagged beyond 3.5 robust σ, grouped into
+same-leg runs (≥ 3 receptors = plume-like, else spike). Candidates: named
+facilities (GHGRP landfills / wastewater / combustion with reported t CH₄/yr;
+LMOP, CWNS, DMR, HIFLD natural gas by location; 2,443 in the domain) and 914
+inventory hot cells (local maxima in the top 0.5% of each category's prior).
+For each blob, the mean STILT footprint of its receptors and, per candidate:
+expected contribution (footprint × emission density); **in kernel** (inside
+the cells holding 90% of the footprint); **near kernel** (would be inside
+after rotating the footprint up to ±30° or stretching it ±25%, i.e. plausible
+wind direction/speed error, or within 5 km of the kernel); **nearby** (≤ 10 km
+of the track). Footprint units were checked: Σ footprint × core prior
+reproduces 92–96% of the saved prior-modelled enhancement (the rest is the
+buffer).
+
+**Results.**
+- 111 blobs: 16 plume-like (10 positive, 6 negative) and 95 spikes (50 +,
+  45 −).
+- Blobs are 0.025–0.06 ppm. The entire prior-modelled enhancement at a
+  receptor is ~0.001–0.003 ppm; the largest landfills (Fresh Kills,
+  Middlesex County, Kearny, Edgemere, Croton) contribute ≲ 0.001 ppm through
+  these footprints. In-kernel candidates sum to 0.0001–0.012 ppm per blob;
+  observed ÷ prior-modelled peak is 4–70. Near-kernel candidates change this
+  by < 2×.
+- Strongest plume-like blobs: `726_2` (40.97, −73.53) +0.062 ppm, 12.6σ;
+  `728_2` (40.97, −72.81) +0.060; `726_2` (40.94, −73.26) +0.052; `728_1`
+  (40.84, −73.91) +0.055 (modelled-shape correlation 0.63, observed ≈ 5× the
+  prior peak).
+
+**Verdict.** The hot spots are not inventory point sources at anything near
+their reported size: explaining a +0.06 ppm column excursion would need a
+source 10–70× too small sitting under the track, and half the blobs are
+negative. They are consistent with measurement/retrieval excursions or local
+transport artefacts. Worth a targeted look: the few plume-like blobs whose
+shape matches the modelled plume with observed ≈ 4–5× the prior peak
+(`728_1` near the Hempstead waste-to-energy plant and the Edgemere landfill,
+and the (40.84, −73.91) blob), via a single-facility scale parameter (exact
+from the factors), and the largest spikes against the raw XCH₄ QA flags
+(hypothesis (c)).
+
+### 35.2 Leg offsets, along-leg ramps, or a spatial field?
+
+Script: `scripts/leg_error_structure.py` (Slurm: `scripts/run_leg_error_structure.sh
+[--models ...]`; `figures/leg_structure/`). A per-leg offset solved jointly
+with the fluxes (prior σ_leg) is exactly an extra term σ_leg² B Bᵀ in R (B =
+same-leg indicator); a per-leg linear trend in time is σ_trend² T Tᵀ. Each
+model's parameters fitted by maximum marginal likelihood (Nelder-Mead); "kept"
+is how much of the fitted along-leg flux gradient survives relative to M2
+(regression of per-leg flux-increment slopes).
+
+| model | Δ logL | χ² | lag-1 | legs \|z\|>3 | fitted σ (ppm) | NYC box | core NG | kept |
+|---|---|---|---|---|---|---|---|---|
+| M0 meas + 1.5 km | 0 | 1.01 | 0.91 | 26 | 0.0041 / 0.023 | 78 ± 7 | 152 | 0.96 |
+| M1 meas + 40 km | +7,060 | 1.00 | 0.39 | 3 | 0.0043 / 0.029 | 84 ± 8 | 156 | 0.82 |
+| M2 + leg offset | +1,246 | 1.01 | 0.89 | 1 | leg 0.015 | 79 ± 7 | 153 | 1.00 |
+| M3 + leg offset + trend | +4,119 | 1.00 | 0.81 | 1 | trend 0.029 | **123 ± 6** | 170 | **0.16** |
+| M4 legs + trend + 40 km | +7,814 | 1.00 | 0.32 | 1 | leg 0.014, trend 0.022, 40 km 0.023 | 91 ± 8 | 158 | 0.70 |
+| M5 M4, α free (→ 8.6) | +7,824 | 1.00 | 0.32 | 1 | | 36 ± 14 | 112 | 1.26 |
+| **M6 meas + leg + 40 km** | **+7,440** | 1.00 | 0.34 | **0** | 0.0045 / leg 0.013 / 40 km 0.026 | **84.5 ± 8.2** | 156 | 0.80 |
+| M7 M6, α free (→ 16) | +7,460 | 1.00 | 0.34 | 0 | | 4 ± 16 | 87 | 1.69 |
+
+(lag-1: autocorrelation of whitened innovations along track, mean over
+flights; ideal 0. In every model with the 40 km term the short-range 1.5 km
+term is fitted to zero.)
+
+- **Both leg-structured and geographic error exist; the geographic part
+  dominates.** Adding the 40 km term to the leg terms gains +3,695 (M3 → M4);
+  adding leg terms to the 40 km term gains +755 (M1 → M4). The spatial
+  amplitude stays ~0.023–0.026 ppm with leg terms present. The coherent
+  mismatch is tied to place (transport, retrieval or regional flux error, cf.
+  §28–30), not mainly to how each leg was flown.
+- **Along-leg trends absorb flux signal.** M3 keeps only 16% of the along-leg
+  flux gradients (fitted ramps correlate +0.49 with M2's flux slopes) and
+  moves the NYC box to 123. Residual ramps (0.02–0.03 ppm at leg ends) are
+  ~10× the flux gradients (~0.002 ppm), so they are mostly not flux, but a
+  ramp term in R removes the flux part too. Ramps belong in the clean-air
+  background estimate (like the existing leg offsets), not in R. Constant
+  leg offsets are safe (M2 keeps 100%).
+- **The prior-covariance scale is not identifiable.** Freeing α gains only
+  +10 to +20 log-likelihood and drives it to 8.6–16; totals then run away
+  (NYC natural gas −23.5 ± 16 in M7), the same failure as the
+  category-scalar preview (§33.4). α should be held at the designed prior (1)
+  and varied only as a sensitivity (§34.5).
+- **Sharp spikes remain in every model** (whitened kurtosis ~6–7, 1.3% beyond
+  3σ), matching §35.1: they need heavy-tailed treatment, not more correlated
+  terms.
+
+M6 is the recommended error model: measurement σ ≈ 0.0045 ppm, jointly solved
+leg offsets σ ≈ 0.013 ppm, MDM ≈ 0.026 ppm at 40 km, α = 1. It removes every
+significant leg, keeps 80% of the along-leg flux gradients, and gives NYC
+box 84.5 ± 8.2, core total 545 ± 17, core natural gas 156 ± 8 Gg/yr.
+
+### 35.3 What this means for point sources and plumes
+
+- Inventory point sources make ~1 ppb or less in these column data, against
+  ~20 ppb residual RMS; individual facilities are below the per-receptor
+  noise, which is why the landfill total gets only ~11% variance reduction
+  (§34.3).
+- The likelihood finds no coherent plume-scale (1.5–3 km) mismatch once a
+  long-range term is present. The earlier preference for > 1.5 km correlation
+  (§14b/§15; poster Table 1, "Longer model-mismatch correlation near point
+  sources") is the 20–40 km term, not plume coherence.
+- Under a long-range R the inversion discounts smooth structure and leans
+  on sharp local features (DOFS ~15 → ~23). That is where point-source
+  information lives, but also where the non-Gaussian spikes are, so robust
+  treatment of spikes must come before using the tuned R for point-source
+  conclusions.
+
+### 35.4 Next steps
+
+1. Robust (Student-t / Huber, iteratively reweighted) treatment of the
+   spikes under M6, from the factors; check the largest spikes against the
+   raw XCH₄ QA flags.
+2. Move along-leg ramps into the background (estimated from clean-air
+   receptors), then re-test M6.
+3. Targeted single-facility scale tests for the shape-matching plume blobs.
+4. Derive an M6 bundle (`scripts/derive_bundle.py` cannot yet express the
+   leg-offset term through config: it needs a `[background]` option for
+   jointly solved leg offsets, or a derived-bundle path that accepts an
+   explicit R) for full posterior maps.
