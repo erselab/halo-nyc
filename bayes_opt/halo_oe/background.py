@@ -363,6 +363,54 @@ def flag_footprint_discontinuities(jacobian_file, config, fid: str | None = None
     )
 
 
+def parse_excluded_legs(spec: str | None) -> dict[str, set[int]]:
+    """Parse ``"fid:leg, fid:leg, ..."`` into ``{fid: {leg, ...}}``."""
+    out: dict[str, set[int]] = {}
+    for item in (spec or "").replace("\n", ",").split(","):
+        item = item.strip()
+        if not item:
+            continue
+        fid, sep, leg = item.rpartition(":")
+        if not sep or not fid:
+            raise ValueError(f"[background] exclude_legs entry {item!r} is not fid:leg")
+        out.setdefault(fid.strip(), set()).add(int(leg))
+    return out
+
+
+def flag_excluded_legs(jacobian_file, config, fid: str | None = None) -> np.ndarray:
+    """Per-receptor mask dropping whole survey legs listed in ``[background] exclude_legs``.
+
+    ``exclude_legs = 20230726_1:2, 20230728_2:0, ...`` names legs by flight id
+    and the :func:`detect_legs` index (0-based, track order, same leg
+    parameters as ``use_leg_offsets`` and the §24 leg-mean z-test). Used to
+    test how much the persistent large-scale leg residuals drive the solution;
+    the background (planar fit, leg offsets) is still computed from all
+    receptors, only the flux solve drops them. All-``False`` when unset or
+    when this flight has no listed legs.
+    """
+    n = jacobian_file.n_receptors
+    legs_out = parse_excluded_legs(config.get("background", "exclude_legs", default=""))
+    if fid is None or fid not in legs_out:
+        return np.zeros(n, dtype=bool)
+    lat = np.asarray(jacobian_file.receptor_lat, dtype=float)
+    lon = np.asarray(jacobian_file.receptor_lon, dtype=float)
+    time_s = _load_receptor_time(fid, config.get("background", "flight_data_dir"), lat, lon)
+    order = np.argsort(time_s, kind="stable")
+    leg_sorted = detect_legs(
+        lat[order], lon[order], np.asarray(time_s)[order],
+        gap_seconds=config.get_float("background", "leg_gap_seconds", default=8.0),
+        min_leg_size=config.get_int("background", "leg_min_size", default=10),
+        axis_deg=config.get_float("background", "leg_axis_deg", default=45.0),
+    )
+    leg_id = np.empty(n, dtype=int)
+    leg_id[order] = leg_sorted
+    missing = legs_out[fid] - set(np.unique(leg_id).tolist())
+    if missing:
+        raise ValueError(f"exclude_legs: flight {fid} has no leg(s) {sorted(missing)} "
+                         f"(legs 0..{leg_id.max()})")
+    return np.isin(leg_id, sorted(legs_out[fid]))
+
+
 def flag_water_affected_footprints(jacobian_file, config) -> np.ndarray:
     """Per-receptor mask for receptors whose *footprint* is water-heavy, or all-``False`` when disabled.
 
