@@ -58,6 +58,19 @@ n_iter = 5
 # of the masked Jacobian) is in this lowest fraction are used for the fit; the
 # surface is still evaluated at all receptors. 1.0 = use all receptors (off).
 domain_sensitivity_quantile = 0.5
+# How domain sensitivity is measured:
+#   uniform (default) : row sum of the Jacobian over the core (footprint only)
+#   prior             : prior-weighted row sum over the core (the prior-modelled
+#                       enhancement), so the background comes from receptors that
+#                       see little modelled emission. Under a leg term in R (M6) the
+#                       choice barely matters (BACKGROUND_ABLATION.md).
+domain_sensitivity_weighting = uniform
+# Optional pre-fitted per-leg offsets (GP-smoothed in time) added to the plane.
+# Redundant when [observations] carries a leg term; then set use_leg_offsets = false.
+# flight_data_dir and the leg_gap_seconds / leg_min_size / leg_axis_deg settings
+# also define the legs used by the [observations] leg terms.
+#use_leg_offsets = false
+#flight_data_dir = /path/to/flight_data
 
 [observations]
 # Observation-error covariance R. The background above is subtracted to form
@@ -78,6 +91,23 @@ error_inflation = 1.0
 measurement_stddev = 0.01           # per-receptor retrieval 1-sigma (ppm)
 mdm_stddev = 0.03                    # representation+transport 1-sigma (ppm)
 mdm_correlation_length_km = 1.5     # along-track decorrelation length (0 = diagonal)
+# --- per-leg offset term in R (needs [background] flight_data_dir for leg detection) ---
+# R += B Σ_ℓ Bᵀ: one unknown offset per survey leg, marginalised exactly (equivalent to
+# solving the offsets jointly with the fluxes). Σ_ℓ = jump² I + drift² exp(-|Δt|/τ).
+#   leg_offset_stddev  : independent per-leg offset 1-sigma (ppm); 0 = off
+#   leg_drift_stddev   : offset correlated between legs in time (ppm); 0 = off
+#   leg_drift_time_min : e-folding time τ of the drift (minutes)
+leg_offset_stddev = 0
+leg_drift_stddev = 0
+leg_drift_time_min = 60
+#
+# Recommended error model (M6, RESIDUAL_INVESTIGATION.md §35.2; M6_ERROR_MODEL.md):
+#   measurement_stddev = 0.0045, leg_offset_stddev = 0.0132,
+#   mdm_stddev = 0.0257, mdm_correlation_length_km = 40
+# Simplified M6 (BACKGROUND_ABLATION.md §4): [background] use_leg_offsets = false,
+#   [offset] n_groups = 0, leg_offset_stddev = 0.025, mdm_stddev = 0.026 (40 km).
+# Time-correlated legs (best fit, same NYC box): leg_offset_stddev = 0.007,
+#   leg_drift_stddev = 0.031, leg_drift_time_min = 140.
 # --- outlier rejection (avoid biasing fluxes with gross errors) ---
 # Flag + drop observations whose normalized residual exceeds outlier_threshold,
 # then re-solve. 0 disables. outlier_kind:
@@ -96,6 +126,8 @@ outlier_iterations = 2
 # tight enough that it nudges the overall level without absorbing real signal.
 #   n_groups = 0 disables; 1 = single offset for this flight
 #   stddev   = prior std-dev on the offset (ppm); tighten to limit its freedom
+# With a leg term in [observations] the offset is redundant (the leg term absorbs the
+# flight-wide shift; NYC box changes by < 2 Gg/yr), so n_groups = 0 is the simpler model.
 n_groups = 1
 stddev = 0.02
 

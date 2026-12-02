@@ -206,7 +206,35 @@ Here a_k averages over leg k. This version flags 1 leg in the control where Tabl
 
 With the per-flight offset kept in M6 on the surface-only data, the fitted flight offsets are +37, +20, +13, +28, +16 and +17 ppb. These are the shifts the pre-fitted leg offsets had been absorbing.
 
-## 5. Interpretation
+## 5. Results: time-correlated leg offsets
+
+The independent leg term treats every leg's offset as unrelated to its neighbours, so it discards all leg-to-leg differences. A slow drift (background, calibration) would instead correlate the offsets of legs flown close in time. This was tested on the simplified model (surface-only background, no per-flight offset) by giving the leg offsets a prior covariance with an independent jump and a time-correlated drift:
+
+$$
+\Sigma_{\ell}[k, m] = \sigma_J^2 \delta_{km} + \sigma_T^2 \exp\left( -\frac{\lvert t_k - t_m \rvert}{\tau} \right)
+$$
+
+Here t_k is the mean time of leg k, and legs on different flights are uncorrelated. The error covariance becomes:
+
+$$
+\mathbf R = s^2 \mathbf I + \mathbf B \Sigma_{\ell} \mathbf B^{\mathsf T} + \sigma_D^2 \mathbf C_{40}
+$$
+
+All σ's were refitted at each τ, and τ was also fitted directly (`scripts/leg_time_correlation.py`).
+
+| leg-offset model | τ (min) | jump σ_J (ppb) | drift σ_T (ppb) | Δ log L vs independent | NYC box (Gg/yr) |
+|---|---|---|---|---|---|
+| independent | — | 25.3 | 0 | 0 | 86.0 ± 8.3 |
+| drift only | 20 | 0 | 23.2 | +13.0 | 85.5 ± 8.3 |
+| drift only | 80 | 0 | 29.4 | +22.2 | 84.9 ± 8.3 |
+| drift only | 240 | 0 | 45.6 | +21.2 | 84.7 ± 8.3 |
+| jump + drift, τ fitted | 140 | 6.9 | 31.2 | +22.7 | 84.9 ± 8.3 |
+
+- The data prefer a drift correlated over about 1.5–2.5 hours, with a small independent jump, but only by about 23 log-likelihood units.
+- The NYC box does not move (84.9 against 86.0). The exponential kernel still allows sizeable jumps between consecutive legs: at τ = 140 min, legs 20 minutes apart are correlated at about 0.87, so their offsets can still differ by about 16 ppb. The fitted offsets differ between consecutive legs by 17.5 ppb rms, the same as in the independent model.
+- So correlating the leg offsets in time does not recover the roughly 35 Gg yr⁻¹ that depends on the leg term. The data want leg-to-leg jumps of that size whichever way they are parameterised.
+
+## 6. Interpretation
 
 1. **Under M6 the background construction is irrelevant to the totals.**
    - Across 216 variants the NYC box moves by less than 2 Gg yr⁻¹, apart from two broken quadratic fits.
@@ -229,7 +257,7 @@ With the per-flight offset kept in M6 on the surface-only data, the fitted fligh
    - **Surface degree:** the quadratic should not be used. The eligible receptors surround the city, so a quadratic can curve into the urban dome. It is also the only setting that breaks down.
    - **Envelope quantile:** q_e = 0.5 makes half of all enhancements negative and is too high; 0.1 is defensible but leaves less data. The iteration count hardly matters.
 
-## 6. Files and reproduction
+## 7. Files and reproduction
 
 Run from `bayes_opt/`:
 
@@ -239,5 +267,24 @@ Run from `bayes_opt/`:
 | `scripts/prior_weighted_sensitivity.py` | unweighted and prior-weighted receptor sensitivities (streams each Jacobian once) | `runs/inv_m3t_6flight/domain_sensitivity_weighted.npz` |
 | `scripts/background_sensitivity.py` | 216-variant background sweep under M6 | `figures/background_sensitivity/variants.csv`, per-leg CSVs |
 | `scripts/no_broad_terms.py` | removing the broad additive terms, with σ refits | `figures/background_sensitivity/no_broad_terms.csv`, `no_broad_terms_legs.csv` |
+| `scripts/leg_time_correlation.py` | time-correlated leg offsets, τ profiled and fitted | `figures/background_sensitivity/leg_time_correlation.csv`, `leg_time_correlation_legs.csv` |
 
 The comparison of NYC box values across error models (one change at a time) is in `figures/background_sensitivity/nyc_box_by_error_model.csv`.
+
+## 8. Pipeline options
+
+Every configuration in this study can be run in the pipeline:
+
+| setting | config key | values |
+|---|---|---|
+| selection metric | `[background] domain_sensitivity_weighting` | `uniform` (default), `prior` |
+| eligible fraction | `[background] domain_sensitivity_quantile` | 0–1 (control 0.5) |
+| surface degree, envelope quantile | `[background] degree`, `envelope_quantile` | control 1, 0.25 |
+| pre-fitted leg offsets | `[background] use_leg_offsets` | `true` (control), `false` |
+| per-flight offset | `[offset] n_groups`, `stddev` | `1` (control), `0` = off |
+| leg term in R | `[observations] leg_offset_stddev` | 0 = off; M6 0.0132 ppm |
+| time-correlated leg term | `[observations] leg_drift_stddev`, `leg_drift_time_min` | 0 = off; best fit 0.031 ppm, 140 min |
+| correlated mismatch | `[observations] mdm_stddev`, `mdm_correlation_length_km` | M6 0.0257 ppm, 40 km |
+
+The post-hoc solver (`halo_oe.posthoc.FactorSolver.R`) accepts the same `[observations]` keys.
+
