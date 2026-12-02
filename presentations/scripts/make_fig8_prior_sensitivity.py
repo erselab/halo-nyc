@@ -6,7 +6,10 @@ Inputs (bayes_opt/figures/):
   exclude_legs/region_totals.csv                                            (§33.5)
   exclude_legs/mdm_retune.csv      (§34.5; chi2 = 1 rows interpolated between grid points)
   exclude_legs/mdm_sa_scale.csv    (§34.5; maximum-likelihood row for each Sa scale alpha)
-Outputs: fig8_prior_sensitivity.png/.pdf, nyc_box_sensitivity.csv
+  --variant m6 adds the maximum-likelihood observation-error models (§35.2; M0 current
+  form, M1 40 km mismatch, M6 legs + 40 km, all with α = 1) from
+  m6/nyc_box_m6.csv, with M6 marked like the reference run.
+Outputs: fig8_prior_sensitivity[_m6].png/.pdf, nyc_box_sensitivity[_m6].csv
 """
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -16,6 +19,7 @@ import pandas as pd
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _common
 from _common import FIGDATA, apply_figure_style, outdir_from_args, panel_letter, save
 
 M3T_NYC_PRIOR = 149.069      # M3T prior, NYC box (Gg/yr); inventory_comparison/region_totals.csv
@@ -57,6 +61,12 @@ def nyc_box_table():
     for _, r in best[best.subset == "all legs"].iterrows():
         rows.append(("Prior-covariance scale α (best-fit R, all legs)", f"α = {r.alpha_Sa:g}", P,
                      r["mean:nyc_box:total"], r["sd:nyc_box:total"]))
+    if _common.variant() == "m6":
+        e = pd.read_csv(_common.M6DATA / "nyc_box_m6.csv").set_index("id")
+        for k, lab in (("M0", "current form, 1.5 km (ML σ)"), ("M1", "40 km mismatch"),
+                       ("M6", "M6: leg offsets + 40 km (recommended)")):
+            rows.append(("Observation-error model (§35.2, α = 1)", lab, P,
+                         e.loc[k, "mean:nyc_box:total"], e.loc[k, "sd:nyc_box:total"]))
     return pd.DataFrame(rows, columns=["test_group", "test", "nyc_box_prior_GgYr", "nyc_box_posterior_GgYr",
                                        "nyc_box_posterior_sd_GgYr"])
 
@@ -64,7 +74,8 @@ def nyc_box_table():
 def main():
     out = outdir_from_args(__doc__)
     T = nyc_box_table()
-    T.round(2).to_csv(out / "nyc_box_sensitivity.csv", index=False)
+    csvname = "nyc_box_sensitivity" + ("_m6" if _common.variant() == "m6" else "") + ".csv"
+    T.round(2).to_csv(out / csvname, index=False)
     apply_figure_style(sizes=(13, 11.5, 10.5))
     tot = pd.read_csv(FIGDATA / "inventory_comparison/totals.csv")
     tot = tot[(tot.category == "total") & (tot.bundle != "m3t_ref")].set_index("bundle")
@@ -98,7 +109,7 @@ def main():
             sd = r.nyc_box_posterior_sd_GgYr
             if not np.isclose(r.nyc_box_prior_GgYr, M3T_NYC_PRIOR):
                 ax.plot(r.nyc_box_prior_GgYr, y, "o", mfc="white", mec=PRI, ms=9, mew=1.8, zorder=3)
-            ref = r.test == "M3T (reference run)"
+            ref = r.test == "M3T (reference run)" or r.test.startswith("M6:")
             ax.errorbar(r.nyc_box_posterior_GgYr, y, xerr=None if np.isnan(sd) else sd, fmt="D" if ref else "o",
                         color=POST, ms=10 if ref else 8, capsize=4, lw=1.8, zorder=4)
             nudge = 3 if r.test in ("EDGAR", "EPA (GEPA)") else 0      # clear the prior marker
@@ -121,12 +132,13 @@ def main():
     ax.set_xlabel("NYC-box CH$_4$ emissions, posterior (Gg yr$^{-1}$)")
     ax.set_title(f"NYC box is below the M3T prior in every test, but spans {lo:.0f}–{hi:.0f} Gg yr$^{{-1}}$",
                  loc="left")
-    ax.plot([], [], "D", color=POST, ms=9, label="reference run")
+    ax.plot([], [], "D", color=POST, ms=9,
+            label="reference run, M6" if _common.variant() == "m6" else "reference run")
     ax.plot([], [], "o", mfc="white", mec=PRI, mew=1.8, ms=9, label="prior (EDGAR, EPA rows)")
     ax.legend(loc="upper left", frameon=False, bbox_to_anchor=(0.0, 1.0))
     panel_letter(ax, "b")
     save(fig, out, "fig8_prior_sensitivity")
-    print("wrote", out / "nyc_box_sensitivity.csv")
+    print("wrote", out / csvname)
 
 
 if __name__ == "__main__":

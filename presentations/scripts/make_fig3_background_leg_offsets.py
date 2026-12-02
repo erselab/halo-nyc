@@ -3,7 +3,10 @@
 Inputs: (a) bayes_opt/figures/footprint_land_water_fractions.csv (column bg_offset;
             legs = runs of constant offset in receptor order, 52 in total)
         (b), (c) values transcribed from RESIDUAL_INVESTIGATION.md §28.3 and §23.
-Output: fig3_background_leg_offsets.png/.pdf
+        --variant m6: panel (a) shows the fixed background leg offsets plus the M6 jointly
+        fitted leg offsets (bayes_opt/figures/m6/receptors_m6.csv); panels (b), (c) are the
+        reference-run analyses (§28.3, §23) in both variants.
+Output: fig3_background_leg_offsets[_m6].png/.pdf
 """
 import matplotlib.pyplot as plt
 import numpy as np
@@ -11,6 +14,7 @@ import numpy as np
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _common
 from _common import COL, FL, SH, apply_figure_style, load_receptors, outdir_from_args, panel_letter, save
 
 # §28.3: pooled correlation of flight-demeaned leg offset with candidate drivers (52 legs): (r, p)
@@ -49,7 +53,12 @@ def main():
     a.set_xlabel("Survey leg (time order)")
     a.set_ylabel("Fitted leg background offset (ppm)")
     a.legend(frameon=False, fontsize=6.5, loc="upper right", ncol=1, handlelength=1.2)
-    a.set_title("Fitted leg offsets range from\n−0.01 to +0.11 ppm", loc="left", fontsize=8)
+    if _common.variant() == "m6":
+        allo = np.concatenate([g.off.values for g in legs.values()])
+        a.set_title(f"Leg offsets, fixed + jointly fitted (M6):\n{allo.min():+.2f} to {allo.max():+.2f} ppm",
+                    loc="left", fontsize=8)
+    else:
+        a.set_title("Fitted leg offsets range from\n−0.01 to +0.11 ppm", loc="left", fontsize=8)
     yy = np.arange(len(REG))[::-1]
     for yi, (_, r, p) in zip(yy, REG):
         sig = p < 0.05

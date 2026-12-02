@@ -1,8 +1,11 @@
 """Fig 1 - posterior/prior scale factors by sector (flux results).
 
-Inputs: none read from disk. All values are transcribed from
+Inputs: reference variant -- none read from disk; values transcribed from
 bayes_opt/RESIDUAL_INVESTIGATION.md (section numbers next to each constant).
-Output: fig1_flux_scale_factors.png/.pdf
+--variant m6 -- joint scale factors and panel (b) from
+bayes_opt/figures/m6/scale_factors_m6.csv (reference R, M6, M6 with water-affected
+footprints excluded; §35.2). Single-flight ranges stay those of the reference R (§19).
+Output: fig1_flux_scale_factors[_m6].png/.pdf
 """
 import matplotlib.pyplot as plt
 import numpy as np
@@ -10,6 +13,7 @@ import numpy as np
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _common
 from _common import COL, apply_figure_style, outdir_from_args, panel_letter, save
 
 # §19 / §32.2: six-flight joint inversion, reference run (M3T prior, leg offsets on)
@@ -30,8 +34,21 @@ LAB = {"natural_gas": "Natural gas", "landfill": "Landfill", "wastewater": "Wast
        "other": "Other", "total": "Total"}
 
 
+def m6_inputs():
+    import pandas as pd
+    t = pd.read_csv(_common.M6DATA / "scale_factors_m6.csv")
+    v = {k: dict(zip(g.category, g.scale)) for k, g in t.groupby("config")}
+    cfg = {"Reference error model (1.5 km)": v["reference"], "M6 error model": v["M6"],
+           "M6, water-affected excluded": v["M6, water > 20% excluded"]}
+    return v["M6"], cfg
+
+
 def main():
+    global JOINT, CFG
     out = outdir_from_args(__doc__)
+    m6 = _common.variant() == "m6"
+    if m6:
+        JOINT, CFG = m6_inputs()
     apply_figure_style(sizes=(9, 8, 7))
     foc = "#1b1b1b"
     fig, (a, b) = plt.subplots(1, 2, figsize=(7.4, 3.9), sharey=True, gridspec_kw=dict(wspace=0.06))
@@ -49,10 +66,12 @@ def main():
     a.set_yticks(y)
     a.set_yticklabels([LAB[c] for c in CATS])
     a.set_xlabel("Posterior / prior emission (scale factor)")
-    a.set_title("Joint fit lowers wastewater and natural gas;\nflights disagree in direction on landfill",
+    a.set_title("Joint fit (M6 error model) lowers wastewater,\nnatural gas and landfill" if m6 else
+                "Joint fit lowers wastewater and natural gas;\nflights disagree in direction on landfill",
                 loc="left", fontsize=8)
-    a.plot([], [], "o", color=foc, label="Six-flight joint inversion")
-    a.plot([], [], color="#9a9a9a", lw=5, label="Range of single-flight inversions")
+    a.plot([], [], "o", color=foc, label="Six-flight joint inversion" + (" (M6)" if m6 else ""))
+    a.plot([], [], color="#9a9a9a", lw=5,
+           label="Range of single-flight inversions" + (" (reference R)" if m6 else ""))
     a.plot([], [], "|", color=COL["20230809"], ms=10, mew=1.5, label="9 Aug alone (weak sensitivity)")
     a.text(1.0, y[0] + 0.55, "prior", ha="center", fontsize=7, color="0.4")
     mk = ["o", "s", "D"]
@@ -60,7 +79,8 @@ def main():
     for k, (name, v) in enumerate(CFG.items()):
         b.plot([v[c] for c in CATS], y + (k - 1) * 0.22, mk[k], color=cc[k], ms=5, ls="none", label=name)
     b.set_xlabel("Posterior / prior emission (scale factor)")
-    b.set_title("Excluding water-affected footprints moves every\nadjusted sector toward the prior",
+    b.set_title("The M6 error model lowers landfill; excluding\nwater-affected footprints changes little under M6"
+                if m6 else "Excluding water-affected footprints moves every\nadjusted sector toward the prior",
                 loc="left", fontsize=8)
     for ax in (a, b):
         ax.set_xlim(0.42, 1.27)

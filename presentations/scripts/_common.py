@@ -37,14 +37,32 @@ RECEPTOR_CSV = FIGDATA / "footprint_land_water_fractions.csv"
 UMOL_S_TO_GG_YR = 5.0593e-7
 
 
+# Which inversion the result-dependent figures show (set by --variant):
+#   "reference" -- the reference run (1.5 km mismatch; the committed figures)
+#   "m6"        -- the recommended M6 observation-error model (§35.2: measurement +
+#                  jointly solved per-leg offsets + 40 km mismatch), exported by
+#                  bayes_opt/scripts/export_m6_results.py into bayes_opt/figures/m6/.
+#                  Outputs get an "_m6" suffix.
+VARIANT = "reference"
+M6DATA = FIGDATA / "m6"
+
+
 def outdir_from_args(description):
+    global VARIANT
     p = argparse.ArgumentParser(description=description)
     p.add_argument("--outdir", default=str(DEFAULT_OUT),
                    help="output folder (default: presentations/scripts/output)")
+    p.add_argument("--variant", choices=["reference", "m6"], default="reference",
+                   help="inversion shown in result-dependent figures (default: reference)")
     a = p.parse_args()
+    VARIANT = a.variant
     out = Path(a.outdir)
     out.mkdir(parents=True, exist_ok=True)
     return out
+
+
+def variant():
+    return VARIANT
 
 
 def apply_figure_style(*, frame="open", font=None, sizes=(8, 7, 6), grid=False):
@@ -86,15 +104,19 @@ def panel_letter(ax, letter, dx=-0.18, dy=1.02, fontsize=None):
 
 
 def save(fig, out, name, **kw):
-    """Write name.png (300 dpi) and name.pdf (vector) to out."""
+    """Write name.png (300 dpi) and name.pdf (vector) to out ("_m6" appended for --variant m6)."""
+    if VARIANT != "reference":
+        name = f"{name}_{VARIANT}"
     fig.savefig(out / f"{name}.png", dpi=300, **kw)
     fig.savefig(out / f"{name}.pdf", **kw)
     print("wrote", out / f"{name}.png", "and .pdf")
 
 
 def load_receptors():
+    """Reference receptor table, or its M6 version (post_resid / bg_offset under M6;
+    reference values kept as post_resid_ref / bg_offset_ref) for --variant m6."""
     import pandas as pd
-    return pd.read_csv(RECEPTOR_CSV)
+    return pd.read_csv(M6DATA / "receptors_m6.csv" if VARIANT == "m6" else RECEPTOR_CSV)
 
 
 # ---------------------------------------------------------------- basemaps
@@ -131,7 +153,8 @@ def ne_layers(clip_bounds):
 
     def geoms(cat, name):
         r = shp.Reader(shp.natural_earth("10m", cat, name))
-        return [g.intersection(clip) for g in r.geometries() if g.intersects(clip)]
+        # skip null records (some Natural Earth caches / pyshp versions return None)
+        return [g.intersection(clip) for g in r.geometries() if g is not None and g.intersects(clip)]
     return {"land": geoms("physical", "land"), "ocean": geoms("physical", "ocean"),
             "coast": geoms("physical", "coastline"),
             "states": geoms("cultural", "admin_1_states_provinces_lines")}
