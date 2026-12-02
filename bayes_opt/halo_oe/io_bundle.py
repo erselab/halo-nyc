@@ -44,7 +44,7 @@ from adapters.gridded_state import Grid, GriddedState
 from .emissions import group_priors_on_grid
 from .groups import keyword_map_from_config
 
-__all__ = ["save_inversion", "load_inversion", "SavedInversion"]
+__all__ = ["save_inversion", "load_inversion", "SavedInversion", "write_background_details"]
 
 
 _NON_GRIDDED = ("bc", "buffer")
@@ -53,6 +53,47 @@ _NON_GRIDDED = ("bc", "buffer")
 def _gridded_block_names(state):
     """Block names that live on the core grid (excluding offset and buffer blocks)."""
     return [b.name for b in state.blocks if b.name not in _NON_GRIDDED]
+
+
+def write_background_details(ds, details):
+    """Write what defined the background (per flight, from receptor_background(details=...))
+    into an open fields.nc (with a ``receptor`` dimension, flights concatenated in order):
+
+    * ``receptor_domain_sensitivity`` -- Jacobian row sum over the core (the quantity the
+      domain-insensitive selection thresholds);
+    * ``receptor_bg_eligible`` -- 1 = domain-insensitive, allowed in the background fit;
+    * ``receptor_bg_envelope`` -- 1 = in the lower envelope that defined the final plane;
+    * ``receptor_leg_id`` -- detect_legs id within the flight (-1 if leg offsets are off);
+    * ``bg_plane_coeffs`` (flight, coeff) and ``bg_plane_center`` (flight, [lat, lon]) --
+      the plane = polynomial_design(lat - lat0, lon - lon0, degree) @ coeffs.
+    """
+    cat = lambda k: np.concatenate([np.asarray(d[k]) for d in details])
+    for name, key, typ, desc in (
+            ("receptor_domain_sensitivity", "domain_sensitivity", "f8",
+             "Jacobian row sum over the core (ppm per umol m-2 s-1); background-fit selection variable"),
+            ("receptor_bg_eligible", "fit_eligible", "i1", "1 = domain-insensitive, eligible for the background fit"),
+            ("receptor_bg_envelope", "envelope", "i1", "1 = lower-envelope receptor that defined the background plane"),
+            ("receptor_leg_id", "leg_id", "i4", "survey leg id within the flight (detect_legs); -1 if not computed")):
+        v = ds.variables[name] if name in ds.variables else ds.createVariable(name, typ, ("receptor",))
+        v[:] = cat(key).astype(typ.replace("f8", "float64").replace("i1", "int8").replace("i4", "int32"))
+        v.long_name = desc
+    ncoef = max(len(d["plane_coeffs"]) for d in details)
+    if "flight" not in ds.dimensions:
+        ds.createDimension("flight", len(details))
+    if "bg_coef" not in ds.dimensions:
+        ds.createDimension("bg_coef", ncoef)
+    if "latlon" not in ds.dimensions:
+        ds.createDimension("latlon", 2)
+    co = ds.variables["bg_plane_coeffs"] if "bg_plane_coeffs" in ds.variables else \
+        ds.createVariable("bg_plane_coeffs", "f8", ("flight", "bg_coef"), fill_value=np.nan)
+    ce = ds.variables["bg_plane_center"] if "bg_plane_center" in ds.variables else \
+        ds.createVariable("bg_plane_center", "f8", ("flight", "latlon"))
+    for i, d in enumerate(details):
+        c = np.full(ncoef, np.nan); c[:len(d["plane_coeffs"])] = d["plane_coeffs"]
+        co[i, :] = c
+        ce[i, :] = d["plane_center"]
+    co.long_name = "background plane coefficients (halo_oe.background.polynomial_design order), ppm"
+    ce.long_name = "lat, lon the background-plane design is centred on"
 
 
 def save_inversion(dirpath: str, ctx, res) -> str:
@@ -129,6 +170,8 @@ def save_inversion(dirpath: str, ctx, res) -> str:
         ds.createVariable("prior_modeled", "f8", ("receptor",))[:] = prior_modeled
         if res.outlier_mask is not None:
             ds.createVariable("outlier_flag", "i1", ("receptor",))[:] = res.outlier_mask.astype("i1")
+        if getattr(ctx, "background_details", None) and all(ctx.background_details):
+            write_background_details(ds, ctx.background_details)
 
     # --- layout / report / config (JSON + INI) ---------------------------
     layout = {
