@@ -52,6 +52,7 @@ Jacobian file does not carry.
 from __future__ import annotations
 
 import glob
+import re
 import os
 
 import numpy as np
@@ -550,7 +551,9 @@ def _resolve_flight_data_path(fid: str, flight_data_dir: str) -> str:
     ``fid`` is ``{date}`` or ``{date}_{flight_number}`` (e.g. ``20230726_1``);
     a bare date defaults to flight number 1. Matches the STAQS-HALO naming
     convention (``*{date}*_F{flight_number}_*.h5``); raises if no file (or more
-    than one) matches, rather than silently guessing.
+    than one) matches, rather than silently guessing. The receptor-resolution file is
+    the coarsened ``*_<dx>m.h5`` product; when the full-resolution product
+    (``*_full.h5``) sits alongside it, the coarsened one is used.
     """
     parts = str(fid).split("_")
     date = parts[0]
@@ -559,6 +562,9 @@ def _resolve_flight_data_path(fid: str, flight_data_dir: str) -> str:
     matches = sorted(glob.glob(pattern))
     if not matches:
         raise FileNotFoundError(f"no flight_data file for flight {fid!r} matching {pattern!r}")
+    coarsened = [m for m in matches if re.search(r"_\d+(\.\d+)?m\.h5$", m)]
+    if len(matches) > 1 and len(coarsened) == 1:
+        return coarsened[0]
     if len(matches) > 1:
         raise FileNotFoundError(f"ambiguous flight_data file for flight {fid!r}: {matches}")
     return matches[0]

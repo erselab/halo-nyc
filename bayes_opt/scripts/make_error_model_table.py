@@ -96,11 +96,11 @@ def main():
           "solved jointly with the fluxes (an extra term in R).", "",
           "**Columns.** Δ logL: log marginal likelihood gain over the current form (higher = better fit). "
           "Δ BIC vs M6: negative = preferred over M6 after the parameter penalty. lag-1: along-track "
-          "autocorrelation of whitened innovations (0 if the error model is right). legs |z|>3: legs whose "
+          "autocorrelation of whitened innovations (0 if the error model is right). legs \\|z\\|>3: legs whose "
           "mean residual is still significant under the model's own R. Flux gradients kept: along-leg flux "
           "signal retained relative to M2 (< 1 = absorbed by the error model). Totals: posterior ± 1σ, Gg CH₄/yr; "
           "M3T prior NYC box 149.", "",
-          "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+          "| " + " | ".join(c.replace("|", "\\|") for c in cols) + " |", "|" + "---|" * len(cols)]   # escape | in cells
     for r in tab.itertuples(index=False):
         d = r._asdict() if hasattr(r, "_asdict") else dict(zip(tab.columns, r))
         vals = [str(dict(zip(tab.columns, r))[c]) for c in cols]
