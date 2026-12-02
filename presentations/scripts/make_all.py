@@ -18,7 +18,7 @@ from _common import outdir_from_args
 SCRIPTS = ["make_fig0_flowcharts.py", "make_fig1_flux_scale_factors.py", "make_fig2_residual_maps.py",
            "make_fig3_background_leg_offsets.py", "make_fig4_transport_sensitivity.py",
            "make_fig5_water_exclusion.py", "make_fig6_point_sources.py", "make_fig7_prior_inventory_spread.py",
-           "make_fig8_prior_sensitivity.py", "make_table1.py"]
+           "make_fig8_prior_sensitivity.py", "make_fig9_tower_evaluation.py", "make_table1.py"]
 # figures whose content depends on the inversion (re-made for --variant m6)
 VARIANT_SCRIPTS = ["make_fig1_flux_scale_factors.py", "make_fig2_residual_maps.py",
                    "make_fig3_background_leg_offsets.py", "make_fig5_water_exclusion.py",
