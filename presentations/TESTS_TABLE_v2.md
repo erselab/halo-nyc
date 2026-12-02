@@ -1,6 +1,6 @@
 # Table 1 (v2) — What was tested in the HALO–NYC residual investigation
 
-Section numbers refer to `bayes_opt/RESIDUAL_INVESTIGATION.md` (through §34, 2026-12-01). "re-solve" = inversion re-run; "diagnostic" = analysis of saved bundles without re-solving; "marginal likelihood" = closed-form Gaussian likelihood over local events; "from saved factors" = exact re-solve or aggregation from a saved bundle's factors (§34.4). v2 adds §33–34 (prior sensitivity, leg exclusion, information content, R re-tuning) and corrects §5/9 and §26.1.
+Section numbers refer to `bayes_opt/RESIDUAL_INVESTIGATION.md` (through §35, 2026-12-01). "re-solve" = inversion re-run; "diagnostic" = analysis of saved bundles without re-solving; "marginal likelihood" = closed-form Gaussian likelihood over local events; "from saved factors" = exact re-solve or aggregation from a saved bundle's factors (§34.4). v2 adds §33–34 (prior sensitivity, leg exclusion, information content, R re-tuning) and corrects §5/9 and §26.1.
 
 ## Background
 
@@ -20,7 +20,7 @@ Section numbers refer to `bayes_opt/RESIDUAL_INVESTIGATION.md` (through §34, 20
 | § | What was tested | How | Result | Status |
 |---|---|---|---|---|
 | 1 | Model–data-mismatch magnitude × correlation length (49-run sweep, 1–20 km) | re-solve sweep | >99% of residual variance identical across all settings: residuals are structural, not mis-tuned noise | motivated investigation |
-| 14b, 15 | Correlation length of mismatch near landfill/WWTP events (15 events) | marginal likelihood | Half-max ≈ 2.25 km; likelihood rises with length (+7 at 2 km … +30 at 10 km); prior correlation length (0–3 km) inert | supports longer R correlation |
+| 14b, 15 | Correlation length of mismatch near landfill/WWTP events (15 events) | marginal likelihood | Half-max ≈ 2.25 km; likelihood rises with length (+7 at 2 km … +30 at 10 km); prior correlation length (0–3 km) inert; §35.2: the preference is the 40 km term, not plume coherence (short-range term fits to 0) | superseded (§35.2) |
 | 23 | Mismatch correlation length 1.5 → 2.25 km (single-flight runs) | re-solve, 6 flights | RMS change < 1% on every flight; extreme sector scale factors pulled toward prior | minor |
 | 6, 23 | 3σ innovation outlier screening | re-solve, 6 flights | Flags 5/6/3/0/0/0 receptors; RMS −10% on 26 Jul #2 only; open flights untouched | optional; off |
 | 24 | Leg-level significance of residuals | diagnostic | 14 of ~52 legs |z| > 3 but receptor-level filter catches almost none; 13 of 26 legs biased before the fit stay biased | explains outlier blind spot |
@@ -29,6 +29,7 @@ Section numbers refer to `bayes_opt/RESIDUAL_INVESTIGATION.md` (through §34, 20
 | 33.5, 34.1–34.2 | Drop the persistent bad legs (|z| > 5: 8 legs; |z| > 3: 14 legs) | re-solve, 6 flights | Core total unchanged (562, 565 Gg/yr); NYC box 85 → 99–100; χ² 0.47 / 0.44; the dropped legs are the residual tails, the rest of the fit is unchanged (r ≥ 0.998) | real; shifts NYC box |
 | 34.3 | Information content of totals and per-leg influence (exact, from saved factors) | from saved factors | NYC box variance −72% (149 ± 15 → 85 ± 8); core "other" 0%; 5 Aug and 26 Jul #2 each supply 16–20 Gg/yr of the NYC-box decrease | real; NYC-box decrease robust |
 | 34.5–34.6 | Re-tune R and the prior-covariance scale by marginal likelihood | from saved factors | Likelihood prefers 20–40 km mismatch and measurement σ 0.005 ppm; χ² = 1 at MDM 0.021 ppm (NYC box 79); NYC box 76–131 over Sa scale 0.1–1.5 | R mis-specified; NYC box depends on Sa scale; open |
+| 35.2 | Error structure: jointly solved leg offsets, along-leg ramps, 40 km mismatch (M0–M7) | marginal likelihood, from saved factors | 40 km term dominant (+7,060); leg offsets add +381, 0 biased legs; ramps absorb flux gradients (16% kept); free α runs away; M6: NYC box 84.5 ± 8.2 | adopted (M6) |
 
 ## Transport
 
@@ -63,6 +64,7 @@ Section numbers refer to `bayes_opt/RESIDUAL_INVESTIGATION.md` (through §34, 20
 | 16 | M3T landfill/wastewater method variants (11 rasters) | diagnostic | 14 of 15 events: spread 3% (median) of gap; one 28 Jul #1 event 4.9× gap (one facility, 36× method disagreement) | one specific case |
 | 21 | Prior coverage audit of real facilities | diagnostic | 10 of 66 landfills missing (stopped-reporting rule); 1,362 of 1,363 WWTPs present | real gap |
 | 22.1 | Re-add Blydenburgh Rd and Smithtown landfills (28 Jul #2) | regularized fit | Within 0.7σ of zero; residual is a 50 km gradient, not a plume | not supported |
+| 35.1 | Residual blobs (111; 16 plume-like) vs named facilities and inventory hot cells, incl. ±30° / ±25% footprint perturbation | footprint attribution | Blobs 0.03–0.06 ppm vs ≤ 0.012 ppm from all in-kernel sources; half are negative | ruled out |
 
 ## Not yet tested
 

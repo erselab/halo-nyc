@@ -20,3 +20,6 @@ __pycache__/
 config.ini
 error.*
 output.*
+
+# presentation figure scripts: default scratch output folder
+presentations/scripts/output/

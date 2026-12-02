@@ -2,7 +2,8 @@
 
 Input:  bayes_opt/figures/footprint_land_water_fractions.csv (column post_resid)
         Natural Earth 1:10m layers (downloaded by cartopy on first use).
-Output: fig2_residual_maps.png/.pdf
+        --variant m6: M6 posterior residuals (bayes_opt/figures/m6/receptors_m6.csv).
+Output: fig2_residual_maps[_m6].png/.pdf
 """
 import warnings
 
@@ -12,6 +13,7 @@ import numpy as np
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _common
 from _common import (FL, SH, STATUS, apply_figure_style, draw_basemap, load_receptors,
                      ne_layers, outdir_from_args, projections, save)
 
@@ -48,7 +50,8 @@ def main():
     cb = fig.colorbar(sc, cax=cax, extend="both")
     cb.set_label("Posterior residual z − Hx̂ (ppm XCH$_4$)", fontsize=8)
     fig.suptitle("Residuals remain spatially organized (banded or broad gradients) after the "
-                 "six-flight joint inversion", x=0.02, ha="left", fontsize=9)
+                 "six-flight joint inversion" + (" (M6 error model)" if _common.variant() == "m6" else ""),
+                 x=0.02, ha="left", fontsize=9)
     fig.text(0.02, 0.008, "Gridlines every 1° longitude, 0.5° latitude. Star: Manhattan. "
              "Basemap: Natural Earth 1:10m.", fontsize=6.5, color="0.35")
     save(fig, out, "fig2_residual_maps")

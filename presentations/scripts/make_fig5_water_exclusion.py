@@ -3,7 +3,10 @@
 Inputs: (a), (b) bayes_opt/figures/footprint_land_water_fractions.csv
             (columns water_frac, post_resid) + Natural Earth 1:10m layers
         (c), (d) values transcribed from RESIDUAL_INVESTIGATION.md §28.4 and §32.3.
-Output: fig5_water_exclusion.png/.pdf
+        --variant m6: residuals are the M6 posterior residuals and (d) is re-solved under M6
+        with and without >20% water footprints (bayes_opt/figures/m6/{receptors,
+        water_exclusion}_m6.csv); (c) stays the reference §28.4 values.
+Output: fig5_water_exclusion[_m6].png/.pdf
 """
 import warnings
 
@@ -14,6 +17,7 @@ import pandas as pd
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _common
 from _common import (COL, FL, SH, apply_figure_style, draw_basemap, load_receptors, ne_layers,
                      outdir_from_args, panel_letter, projections, save)
 
@@ -33,7 +37,12 @@ EXCL = {"20230726_1": (0.02975, 1098), "20230726_2": (0.0178, 925), "20230728_1"
 
 
 def main():
+    global BASE, EXCL
     out = outdir_from_args(__doc__)
+    if _common.variant() == "m6":
+        w = pd.read_csv(_common.M6DATA / "water_exclusion_m6.csv").set_index("fid")
+        BASE = {f: (w.loc[f, "rms_all"], int(w.loc[f, "n_all"])) for f in FL}
+        EXCL = {f: (w.loc[f, "rms_excl"], int(w.loc[f, "n_excl"])) for f in FL}
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     apply_figure_style(sizes=(9, 8, 7))
     d = load_receptors()
@@ -113,7 +122,10 @@ def main():
     c.plot([], [], "o", color="0.3", label="water > 20% excluded")
     c.legend(frameon=False, fontsize=6.5, loc="upper left", bbox_to_anchor=(0, 1.06), ncol=2,
              columnspacing=0.6, handletextpad=0.2)
-    c.set_title("Exclusion cuts RMS 22% on 28 Jul #2;\nlittle effect elsewhere", loc="left", fontsize=8)
+    p282 = 100 * (EXCL["20230728_2"][0] - BASE["20230728_2"][0]) / BASE["20230728_2"][0]
+    c.set_title(f"Exclusion cuts RMS {-p282:.0f}% on 28 Jul #2"
+                + (" (M6)" if _common.variant() == "m6" else "") + ";\nlittle effect elsewhere",
+                loc="left", fontsize=8)
     fig.legend(*a.get_legend_handles_labels(), frameon=False, fontsize=6.5, loc="lower left",
                bbox_to_anchor=(0.05, 0.0), ncol=6, columnspacing=1.0, handlelength=1.4)
     for ax, l in zip([am, a, b, c], "abcd"):
