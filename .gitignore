@@ -1,5 +1,6 @@
 stilt/harvard_jacobians
 flight_data/
+evaluation/
 
 # Generated inversion data/outputs
 *.nc
