@@ -3727,3 +3727,200 @@ box 84.5 ± 8.2, core total 545 ± 17, core natural gas 156 ± 8 Gg/yr.
    leg-offset term through config: it needs a `[background]` option for
    jointly solved leg offsets, or a derived-bundle path that accepts an
    explicit R) for full posterior maps.
+
+## 36. M6 follow-ups from saved factors: heavy tails, alternative priors, matched prior uncertainty, single facilities (2026-12-02)
+
+All four are exact re-solves from saved factors under the M6 error model
+(§35.2: measurement σ 0.0045 ppm + jointly solved leg offsets σ 0.013 ppm +
+0.026 ppm along-track mismatch at 40 km, α = 1). Script:
+`scripts/m6_factor_followups.py [robust] [priors] [matched] [facilities]`;
+outputs in `figures/m6/` (`robust_m6.csv`, `robust_m6_weights.csv`,
+`priors_m6.csv`, `priors_matched_m6.csv`, `facilities_m6.csv`).
+
+### 36.1 Heavy-tailed errors: do the spikes drive the totals?
+
+Student-t errors on the white (measurement) part of M6's R, fitted by EM
+(weights and scale jointly; ν = 3, 5, 10).
+
+| model | measurement scale (ppm) | receptors with weight < 0.3 | NYC box | NYC natural gas | core total | core natural gas |
+|---|---|---|---|---|---|---|
+| M6 (Gaussian) | 0.0045 | 0 | 84.5 ± 8.2 | 50.5 | 545 ± 17 | 156 |
+| M6, ν = 10 | 0.0039 | 31 | 85.4 ± 8.1 | 51.8 | 545 ± 17 | 157 |
+| M6, ν = 5 | 0.0034 | 80 | 85.9 ± 7.9 | 52.7 | 545 ± 17 | 158 |
+| M6, ν = 3 | 0.0031 | 149 | 86.4 ± 7.9 | 53.3 | 544 ± 17 | 158 |
+
+**No.** Strong downweighting of up to 149 receptors moves every total by
+< 2 Gg/yr, well inside 1σ. Only 16–23% of the downweighted receptors are
+in the §35.1 blobs: the rejected outliers are mostly scattered single
+receptors. M6's totals are robust to the spikes.
+
+### 36.2 Alternative priors under M6 (as configured)
+
+Each bundle re-solved with its own factors under M6; Δ log evidence is the
+log marginal likelihood p(z | prior, R) relative to the M3T control (same
+data, so comparable).
+
+| prior | Δ log evidence | DOFS | core | NYC box | NYC natural gas |
+|---|---|---|---|---|---|
+| M3T (control) | 0 | 23 | 545 ± 17 | 84.5 ± 8.2 | 50.5 |
+| EDGAR | +10 | 6 | 425 ± 4 | 73 ± 2 | 6 |
+| EPA (GEPA) | +8 | 6 | 408 ± 4 | 64 ± 2 | 24 |
+| M3T, prior correlation 5 km | +3 | 23 | 537 ± 19 | 82 ± 8 | 51 |
+| M3T, prior correlation 20 km | +23 | 23 | 470 ± 31 | **20 ± 14** | **−14.5 ± 14** |
+
+The best-evidence prior (20 km correlation) drives NYC natural gas
+negative, the same runaway as a free prior-covariance scale (§35.2 M5/M7):
+the data favour prior structures that let broad emission reductions absorb
+the remaining coherent error. Evidence is therefore not a safe selector of
+the prior's spatial structure or scale here.
+
+### 36.3 The same relative prior uncertainty is not the same uncertainty
+
+All three inventories use identical settings (100% relative per-cell σ;
+natural gas correlated over 5 km, other categories diagonal), identical
+footprints and, under M6, identical R; so the DOFS difference in §36.2 is
+entirely the absolute prior covariance. Because the state is a per-cell
+scale factor, the per-cell flux σ is 100% of *that inventory's* density, and
+with diagonal errors the prior variance seen by the data scales as Σ
+footprint² × density². M3T concentrates emissions (top 1% of core cells hold
+36% of its emissions, vs 24% EDGAR and 11% EPA):
+
+| prior | emission prior signal per receptor (median / 90th pct) | total emission prior-signal variance | prior σ NYC box | prior σ core total |
+|---|---|---|---|---|
+| M3T | 0.21 / 1.80 ppb | 13,340 ppb² | ± 14.8 | ± 21.8 |
+| EDGAR | 0.06 / 0.24 ppb | 215 ppb² | ± 1.7 | ± 3.6 |
+| EPA | 0.09 / 0.28 ppb | 242 ppb² | ± 2.1 | ± 3.9 |
+
+(Emission part of H Sa Hᵀ, i.e. excluding the per-flight background offsets,
+which are identical in all three.) EDGAR/EPA carry ~60× less prior signal
+variance, so they stay at their priors because their prior forbids change,
+not because the data confirm them; their ± 4 Gg/yr is an artefact. This
+also qualifies §33.2's "core total follows the prior".
+
+### 36.4 Inventories with M3T-matched absolute prior uncertainty
+
+The core-emission blocks of EDGAR's and EPA's prior covariance scaled by α
+(offsets and buffer keep their σ; split exactly from H Sa Hᵀ, with the α = 1
+rows reproducing §36.2) to match M3T's prior σ on the core total, on the NYC
+box, or M3T's total emission prior signal; re-solved under M6.
+
+| prior | matched to | α | DOFS | core: prior → posterior | NYC box: prior → posterior | NYC natural gas |
+|---|---|---|---|---|---|---|
+| M3T | (reference) | 1 | 23 | 619 ± 22 → 545 ± 17 | 149 ± 15 → 84 ± 8 | 51 |
+| EDGAR | core σ | 37 | 30 | 426 ± 22 → 398 ± 20 | 74 ± 10 → 54 ± 9 | 5 |
+| EDGAR | NYC σ | 73 | 48 | 426 ± 31 → 384 ± 28 | 74 ± 15 → 45 ± 11 | 4 |
+| EDGAR | prior signal | 102 | 59 | 426 ± 36 → 376 ± 32 | 74 ± 17 → 40 ± 12 | 3 |
+| EPA | core σ | 32 | 20 | 410 ± 22 → 368 ± 20 | 66 ± 12 → 32 ± 10 | −7 |
+| EPA | NYC σ | 48 | 26 | 410 ± 27 → 355 ± 24 | 66 ± 15 → 22 ± 11 | −17 |
+| EPA | prior signal | 67 | 33 | 410 ± 32 → 343 ± 28 | 66 ± 17 → 14 ± 12 | −24 |
+
+- **The inventories do not converge.** With M3T-sized uncertainty all three
+  move *down*; the core-total spread stays ~150–200 Gg/yr (545 vs 376–398
+  vs 343–368) and the NYC-box gap widens (84 vs 40–54 vs 14–32).
+- **Direction robust, magnitude not.** Every inventory's NYC box and core
+  total fall below its prior, by an amount set by how much freedom the
+  prior allows, with no sign of levelling off; EPA's NYC natural gas goes
+  negative.
+- **Evidence keeps rising as the prior loosens** (+22 to +33 over M3T), as
+  in §36.2: not usable to choose the inventory or the scale.
+
+Interpretation: the data consistently say the *modelled* enhancements over
+the NYC footprint are too high, and the inversion lowers emissions as far as
+the prior lets it. Whether that is genuinely lower emissions or a systematic
+model error (transport dilution, the background level, or the 40 km-scale
+error M6 represents but cannot attribute) is not determined by these data;
+how much of the excess is assigned to emissions is set by the prior.
+
+### 36.5 Single-facility tests for the shape-matching plume blobs
+
+For the five positive plume blobs whose shape matches the modelled plume
+(§35.1: `726_2` #32, `728_1` #59, #48, #46, `805` #97), up to four named
+candidate facilities each (15 in total), one extra emission parameter per
+facility at its cell, with its exact footprint column read from the
+Jacobians and prior σ_q = 2,000 t CH₄/yr; exact via Woodbury.
+
+- **None supported.** All extra-emission estimates are within ~1σ of zero
+  (|z| ≤ 1.1), most slightly *negative* (e.g. Blydenburgh Rd −1,590 ± 1,650,
+  Wheelabrator Bridgeport −1,770 ± 1,560, Kingsland −1,400 ± 1,580 t/yr);
+  Δ log L ≤ 0.4 (≈ 2 needed for weak support). Several distant facilities
+  get essentially no information (posterior σ ≈ prior).
+- Adding any one shifts the NYC box by < 0.5 Gg/yr.
+
+Consistent with §35.1 and §22.1: the blobs are not under-represented
+facilities.
+
+### 36.7 What changes as the emission prior is loosened?
+
+`m6_factor_followups.py partition` (`partition_m6.csv`, `partition_m6_by_flight.csv`):
+the innovation d = z − H xa is split exactly into what the solve assigns to
+each component (emissions α HSH_core G⁻¹d, per-flight offset, buffer, joint
+leg offsets, 40 km mismatch, white noise; the six sum to d), for M3T α = 1,
+4, 16, EDGAR α = 1 → 102, EPA α = 1 → 67. The fixed background (planar fit +
+pre-fitted leg offsets) is computed before the solve and does not change.
+
+- **Unchanged:** posterior residual RMS 25.5–25.6 ppb at every α, pattern
+  correlation with α = 1 ≥ 0.99; joint leg offsets 11.4 ppb RMS; white noise
+  2.8 ppb.
+- **Traded:** mean emission increment vs the per-flight offset (mean over
+  receptors, ppb; mean innovation ≈ +6.9 ppb):
+
+  | prior | α | NYC box | emissions | per-flight offset | 40 km term |
+  |---|---|---|---|---|---|
+  | M3T | 1 | 84 | −1.2 | +5.3 | +2.2 |
+  | M3T | 4 | 45 | −1.9 | +5.7 | +2.4 |
+  | M3T | 16 | 5 | −2.5 | +6.2 | +2.6 |
+  | EDGAR | 1 → 102 | 73 → 40 | 0.0 → −0.5 | +5.7 → +6.1 | +2.4 → +2.5 |
+  | EPA | 1 → 67 | 64 → 14 | 0.0 → −0.8 | +5.7 → +6.2 | +2.3 → +2.5 |
+
+  The fit is the same; only the split between "emissions" and "background-like"
+  terms changes: an emission/background degeneracy.
+
+### 36.8 Does a tighter background-offset prior break it?
+
+`m6_factor_followups.py offset_sigma` (`offset_sigma_m6.csv`): per-flight
+offset prior σ 20 (configured), 10, 5, 2, 1 ppb × α, all three inventories.
+
+| prior, α | NYC box at offset σ = 20 / 5 / 1 ppb | core total at 20 / 1 ppb |
+|---|---|---|
+| M3T, 1 | 84.5 / 84.8 / 85.0 | 545 / 546 |
+| M3T, 16 | 5.1 / 6.5 / 7.1 | 452 / 458 |
+| EDGAR, 102 | 40.3 / 40.9 / 41.2 | 376 / 378 |
+| EPA, 67 | 14.3 / 15.2 / 15.6 | 343 / 345 |
+
+**No.** The fitted offsets shrink to ~0 (e.g. M3T +8.9 → +0.2 ppb on `726_1`)
+but the totals and the runaway with α are unchanged (NYC natural gas still
+−21 for M3T α = 16). With the offset pinned at 1 ppb, the jointly fitted leg
+offsets and the 40 km mismatch take over the flight-wide shift (their
+per-flight means rise from +0.2–10 to +2–14 ppb), and the evidence even
+rises slightly (+4). So the degeneracy is between emissions and *every*
+broad additive term (per-flight offset, leg offsets, 40 km mismatch), not
+the offset alone. Breaking it needs an independent constraint on the
+large-scale background/mismatch level itself (e.g. boundary-condition
+model, satellite XCH₄, upwind or clean-air observations as data), or prior
+information that rules out broad uniform emission reductions; tightening one
+nuisance term just moves the freedom to the others.
+
+### 36.6 Verdict
+
+1. M6 is robust to the heavy-tailed spikes (§36.1); the spikes can be
+   down-weighted without consequence for the totals.
+2. No inventory-scale or facility-scale emission explanation is supported
+   (§36.5); the point-source avenue is closed for these data.
+3. The NYC-box and core totals are not determined by the data: every prior,
+   at matched uncertainty, is pulled down, by an amount the prior sets (§36.4),
+   through an emission/background degeneracy that tightening any single
+   background term does not break (§36.7–36.8).
+   The robust result is the *sign*: posterior below prior for every
+   inventory. A defensible number needs either an independent constraint on
+   the prior uncertainty or an explanation of the coherent excess in modelled
+   enhancements (transport / background / retrieval), which is the remaining
+   open problem (§35.2's 40 km term).
+
+**Next steps.** (0) An independent constraint on the large-scale background
+level (boundary-condition model, satellite XCH₄, upwind/clean-air data) is the
+only thing that can break §36.8's degeneracy. (1) Test whether the coherent excess is transport or
+background: e.g. scale the modelled enhancement (a global multiplicative
+transport factor on H, exact from the factors as a scalar on H Sa Hᵀ and
+xa's signal) and check whether one factor reconciles the inventories;
+(2) move along-leg ramps into the background and re-test; (3) make M6 a
+pipeline option and do one production run.
