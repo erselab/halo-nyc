@@ -2,9 +2,9 @@
 
 Marginal-likelihood comparison of observation-error structures for the joint 6-flight M3T inversion, computed exactly from the control's saved factors (`bayes_opt/RESIDUAL_INVESTIGATION.md` §35.2; `scripts/leg_error_structure.py`). Each model's σ's are fitted by maximum marginal likelihood; the prior-covariance scale α is 1 unless stated. Per-leg offsets and ramps are solved jointly with the fluxes (an extra term in R).
 
-**Columns.** Δ logL: log marginal likelihood gain over the current form (higher = better fit). Δ BIC vs M6: negative = preferred over M6 after the parameter penalty. lag-1: along-track autocorrelation of whitened innovations (0 if the error model is right). legs |z|>3: legs whose mean residual is still significant under the model's own R. Flux gradients kept: along-leg flux signal retained relative to M2 (< 1 = absorbed by the error model). Totals: posterior ± 1σ, Gg CH₄/yr; M3T prior NYC box 149.
+**Columns.** Δ logL: log marginal likelihood gain over the current form (higher = better fit). Δ BIC vs M6: negative = preferred over M6 after the parameter penalty. lag-1: along-track autocorrelation of whitened innovations (0 if the error model is right). legs \|z\|>3: legs whose mean residual is still significant under the model's own R. Flux gradients kept: along-leg flux signal retained relative to M2 (< 1 = absorbed by the error model). Totals: posterior ± 1σ, Gg CH₄/yr; M3T prior NYC box 149.
 
-| model | adds | fitted σ (ppm) | Δ logL vs M0 | Δ BIC vs M6 | χ² | lag-1 (ideal 0) | legs |z|>3 (of 52) | flux gradients kept vs M2 | NYC box (Gg/yr) | NYC natural gas | core total | verdict |
+| model | adds | fitted σ (ppm) | Δ logL vs M0 | Δ BIC vs M6 | χ² | lag-1 (ideal 0) | legs \|z\|>3 (of 52) | flux gradients kept vs M2 | NYC box (Gg/yr) | NYC natural gas | core total | verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | M0 | measurement + 1.5 km mismatch (current form) | meas 0.0041, 1.5 km 0.0229 | 0.0 | 14871.0 | 1.007 | 0.91 | 26 | 0.96 | 78.4 ± 7.2 | 47.2 ± 6.6 | 555 ± 17 | rejected |
 | M1 | measurement + 40 km mismatch | meas 0.0043, 40 km 0.0288 | 7060.0 | 752.0 | 1.002 | 0.39 | 3 | 0.82 | 83.7 ± 8.4 | 50.5 ± 6.8 | 546 ± 17 | runner-up |
