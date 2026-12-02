@@ -134,4 +134,22 @@ $$
 
 M6 is an exact re-solve with $\mathbf R$ swapped, not an approximation (`halo_oe.posthoc.FactorSolver`, `scripts/leg_error_structure.py`, `scripts/m6_factor_followups.py`).
 
-M6 is not yet a pipeline configuration option. A production run would need config settings for the leg term and the 40 km correlation.
+### Pipeline configuration
+
+M6 is a pipeline option (`halo_oe/obs_error.py`). In `[observations]`, with `error_model = components`:
+
+| key | M6 | simplified M6 |
+|---|---|---|
+| measurement_stddev | 0.0045 | 0.0045 |
+| leg_offset_stddev | 0.0132 | 0.025 |
+| mdm_stddev | 0.0257 | 0.026 |
+| mdm_correlation_length_km | 40 | 40 |
+
+The simplified form also sets `[background] use_leg_offsets = false` and `[offset] n_groups = 0`. Legs are detected with the `[background]` leg settings and `flight_data_dir`.
+
+Two further options:
+
+- **Time-correlated legs:** `leg_drift_stddev` and `leg_drift_time_min` give the leg offsets a correlation in time, as described in [BACKGROUND_ABLATION.md](BACKGROUND_ABLATION.md) §5.
+- **Background selection:** `[background] domain_sensitivity_weighting = prior` picks the background receptors by prior-weighted sensitivity.
+
+`FactorSolver.R()` accepts the same keys, so a post-hoc re-solve and a pipeline run build the same R. Setting the M6 keys through `FactorSolver.R()` reproduces the M6 result exactly (NYC box 84.47 ± 8.25 Gg yr⁻¹, log L 26433.1).

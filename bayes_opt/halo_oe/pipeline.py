@@ -40,10 +40,10 @@ from adapters.jacobian_operator import JacobianFile
 from adapters.observations import Observations, build_observations
 from adapters.scaling_blocks import category_blocks, offset_block
 
-from .obs_error import build_obs_error_covariance
+from .obs_error import build_obs_error_covariance, leg_terms_enabled
 
 from .background import (flag_excluded_legs, flag_footprint_discontinuities,
-                         flag_water_affected_footprints, receptor_background)
+                         flag_water_affected_footprints, receptor_background, receptor_legs)
 from .buffer import build_buffer
 from .decomposition import (
     assemble_category_scalar_state,
@@ -144,6 +144,12 @@ def load_context(cfg: Config, inventories, flights=None) -> InversionContext:
     error_stddev = cfg.get_float("observations", "error_stddev", default=0.02)
     inflation = cfg.get_float("observations", "error_inflation", default=1.0)
     components = cfg.get("observations", "error_model", default="simple") == "components"
+    leg_terms = leg_terms_enabled(cfg)
+    if leg_terms and not components:
+        raise ValueError("[observations] leg terms need error_model = components")
+    weighting = cfg.get("background", "domain_sensitivity_weighting", default="uniform")
+    if weighting not in ("uniform", "prior"):
+        raise ValueError(f"[background] domain_sensitivity_weighting must be uniform or prior, not {weighting!r}")
 
     grid = core = priors = buffer = None
     jfs, bases, buf_bases, backgrounds, bg_offsets, zs, raws, Rs, flight_ids, flight_index, disc_masks = \
@@ -168,16 +174,27 @@ def load_context(cfg: Config, inventories, flights=None) -> InversionContext:
             buf_bases.append(buf_f)
         else:
             base_f = jf.operator(active=core.active, in_memory=in_memory, row_chunk=row_chunk)
-        sens = base_f.matvec(np.ones(core.n_active))
+        if weighting == "prior":
+            # prior-modelled enhancement from the core: picks receptors that see little
+            # modelled emission, not merely little footprint (BACKGROUND_ABLATION.md)
+            w = np.asarray(priors[cfg.get("emissions", "inventory", default=inventories[0])],
+                           dtype=float).reshape(-1)[core.active]
+        else:
+            w = np.ones(core.n_active)
+        sens = base_f.matvec(w)
         det_f = {}
         bg_f, bg_offset_f = receptor_background(jf, cfg, domain_sensitivity=sens, fid=fid, details=det_f)
+        leg_f = t_f = None
+        if leg_terms:
+            leg_f, t_f = receptor_legs(jf.receptor_lat, jf.receptor_lon, cfg, fid)
+            det_f["leg_id"] = leg_f
         bg_details.append(det_f)
         disc_masks.append(flag_footprint_discontinuities(jf, cfg, fid=fid)
                            | flag_water_affected_footprints(jf, cfg)
                            | flag_excluded_legs(jf, cfg, fid=fid))
         obs_f = build_observations(jf.receptor_obs, error_stddev=error_stddev,
                                    baseline=bg_f, error_inflation=inflation)
-        R_f = (build_obs_error_covariance(jf.receptor_lat, jf.receptor_lon, cfg)
+        R_f = (build_obs_error_covariance(jf.receptor_lat, jf.receptor_lon, cfg, leg_id=leg_f, leg_time=t_f)
                if components else obs_f.R)
 
         jfs.append(jf); bases.append(base_f); backgrounds.append(bg_f); bg_offsets.append(bg_offset_f)

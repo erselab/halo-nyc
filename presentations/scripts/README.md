@@ -55,7 +55,7 @@ Only Figs 2, 5 and 6 (maps) need cartopy and shapely. Only Fig 7 needs h5py.
 
 | script | outputs | inputs |
 |---|---|---|
-| `make_fig0_flowcharts.py` | `fig0_inversion_flowchart` (slide), `_poster` (true size 36 × 12.7 in), `_detailed`, `_detailed_v2` | none; settings from `halo_oe` and the reference config (see `INVERSION_METHODS.md`) |
+| `make_fig0_flowcharts.py` | `fig0_inversion_flowchart` (slide), `_poster` (true size 36 × 12.7 in), `_detailed`, `_detailed_v2`, `_detailed_v3` (M6 and ablation), `fig0_inversion_configurations` (where each term lives in each configuration); `--variant m6` gives `_m6` slide and poster flows | settings from `halo_oe` and the reference config (see `INVERSION_METHODS.md`); the configuration matrix reads `bayes_opt/figures/{m6,background_sensitivity,exclude_legs}/` CSVs |
 | `make_fig1_flux_scale_factors.py` | `fig1_flux_scale_factors` | constants from RESIDUAL_INVESTIGATION.md §19, §32.2 |
 | `make_fig2_residual_maps.py` | `fig2_residual_maps` | `bayes_opt/figures/footprint_land_water_fractions.csv`; Natural Earth |
 | `make_fig3_background_leg_offsets.py` | `fig3_background_leg_offsets` | receptor CSV (leg offsets); constants from §28.3, §23 |
@@ -65,6 +65,7 @@ Only Figs 2, 5 and 6 (maps) need cartopy and shapely. Only Fig 7 needs h5py.
 | `make_fig7_prior_inventory_spread.py` | `fig7_prior_inventory_spread`, `prior_inventory_totals_core.csv` | `nyc_ch4_emissions.h5`; M3T prior totals from bundle `tune_0.03ppm_5km` (constant) |
 | `make_fig8_prior_sensitivity.py` | `fig8_prior_sensitivity`, `nyc_box_sensitivity.csv` | `bayes_opt/figures/{inventory_comparison,prior_correlation,exclude_legs}/` CSVs (§33–34) |
 | `make_fig9_tower_evaluation.py` | `fig9_tower_evaluation` | `bayes_opt/figures/tower_evaluation/{hourly,scores_background_variants}.csv`, `m6/partition_m6.csv`, `exclude_legs/aggregate_information_inv_m3t_6flight.csv` (§37; NYC towers Jul–Aug 2023) |
+| `make_fig10_synthesis.py` | `fig10_synthesis` | `bayes_opt/figures/m6/{priors,partition,robust,offset_sigma}_m6.csv`, `background_sensitivity/{variants,nyc_box_by_error_model,no_broad_terms,leg_time_correlation}.csv` (scorecard by error source; NYC box under each modelling assumption) |
 | `make_table1.py` | `table1_tests_summary[_v2]`, `table1_tests_highlights[_v2]` (v2 rows through §35) | `presentations/tests_summary[_v2].csv`, `tests_highlights[_v2].csv` |
 
 `_common.py` holds the shared items: paths, flight colours and labels, the style settings (font-size ladder, 300-dpi tight save, embedded TrueType fonts) and the basemap helper.

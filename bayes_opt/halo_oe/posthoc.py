@@ -92,15 +92,21 @@ def read_bundle_factors(bundle: str) -> dict:
     return dict(layout=layout, arrays=arrays, L=L, path=path)
 
 
-def bundle_R(lat, lon, flight, cfg) -> np.ndarray:
-    """Dense block-diagonal R for these receptors, built exactly as the pipeline does."""
+def bundle_R(lat, lon, flight, cfg, leg_id=None, leg_time=None) -> np.ndarray:
+    """Dense block-diagonal R for these receptors, built exactly as the pipeline does.
+
+    ``leg_id`` / ``leg_time`` (per receptor) are needed when ``[observations]`` sets a
+    leg term (``leg_offset_stddev`` or ``leg_drift_stddev``); see :meth:`BundleView.legs`.
+    """
     from .obs_error import build_obs_error_covariance
 
     lat, lon, flight = np.asarray(lat, float), np.asarray(lon, float), np.asarray(flight)
     R = np.zeros((lat.size, lat.size))
     for f in np.unique(flight):
         m = np.flatnonzero(flight == f)
-        Rf = build_obs_error_covariance(lat[m], lon[m], cfg)
+        Rf = build_obs_error_covariance(lat[m], lon[m], cfg,
+                                        leg_id=None if leg_id is None else np.asarray(leg_id)[m],
+                                        leg_time=None if leg_time is None else np.asarray(leg_time)[m])
         R[np.ix_(m, m)] = (Rf.matrix.toarray() if hasattr(Rf, "matrix") else Rf.to_dense())
     return R
 
@@ -224,10 +230,14 @@ def derive_bundle(src: str, dst: str, *, alpha: float = 1.0, overrides=None,
     # R is built per flight on *every* receptor in fields.nc and then subset, exactly
     # as the pipeline does (its local projection is centred on the receptors given)
     lat, lon, fl = rec["receptor_lat"], rec["receptor_lon"], rec["receptor_flight"]
-    R_old = bundle_R(lat, lon, fl, cfg_old)[np.ix_(used_old, used_old)]
+    from .obs_error import leg_terms_enabled
+    ids = t = None
+    if leg_terms_enabled(cfg_old) or leg_terms_enabled(cfg_new):
+        ids, t = BundleView(src).legs()
+    R_old = bundle_R(lat, lon, fl, cfg_old, leg_id=ids, leg_time=t)[np.ix_(used_old, used_old)]
     HSH = L_old @ L_old.T - R_old
     del R_old
-    R_new = bundle_R(lat, lon, fl, cfg_new)[np.ix_(used_new, used_new)]
+    R_new = bundle_R(lat, lon, fl, cfg_new, leg_id=ids, leg_time=t)[np.ix_(used_new, used_new)]
     G = alpha * HSH[np.ix_(k, k)] + R_new
     cf = cho_factor(G, lower=True)
     Lg = np.tril(cf[0])
@@ -572,13 +582,19 @@ class FactorSolver:
     def R(self, **settings) -> np.ndarray:
         """R over the fitted receptors for ``[observations]`` settings (default: the bundle's).
 
-        Keyword names are ``[observations]`` keys, e.g. ``mdm_stddev=0.02``.
-        Built on all receptors per flight then subset, as the pipeline does.
+        Keyword names are ``[observations]`` keys, e.g. ``mdm_stddev=0.02`` or the M6 form
+        ``measurement_stddev=0.0045, leg_offset_stddev=0.0132, mdm_stddev=0.0257,
+        mdm_correlation_length_km=40``. Built on all receptors per flight then subset,
+        as the pipeline does.
         """
         cfg = Config(os.path.join(self.view.path, "config.ini")).apply_overrides(
             [f"observations.{k}={v}" for k, v in settings.items()])
         rec = self.view.receptors
-        R = bundle_R(rec["receptor_lat"], rec["receptor_lon"], rec["receptor_flight"], cfg)
+        from .obs_error import leg_terms_enabled
+        ids = t = None
+        if leg_terms_enabled(cfg):
+            ids, t = self.view.legs()
+        R = bundle_R(rec["receptor_lat"], rec["receptor_lon"], rec["receptor_flight"], cfg, leg_id=ids, leg_time=t)
         return R[np.ix_(self.used, self.used)]
 
     def mdm_correlation(self, corr_km: float) -> np.ndarray:

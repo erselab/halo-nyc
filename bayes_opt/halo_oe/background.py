@@ -69,6 +69,7 @@ __all__ = [
     "flag_footprint_discontinuities",
     "flag_water_affected_footprints",
     "receptor_background",
+    "receptor_legs",
 ]
 
 
@@ -598,6 +599,27 @@ def _load_receptor_time(fid: str, flight_data_dir: str, receptor_lat, receptor_l
     return t
 
 
+def receptor_legs(lat, lon, config, fid: str):
+    """Per-receptor ``(leg_id, elapsed_seconds)`` for one flight.
+
+    Elapsed time comes from the flight's observation file in ``[background]
+    flight_data_dir``; legs from :func:`detect_legs` with the ``[background]``
+    ``leg_gap_seconds``, ``leg_min_size`` and ``leg_axis_deg`` settings. Used by the
+    pre-fitted leg offsets and by the leg terms of the observation-error covariance.
+    """
+    flight_data_dir = config.get("background", "flight_data_dir")
+    if flight_data_dir is None:
+        raise ValueError("leg detection needs [background] flight_data_dir")
+    time_s = _load_receptor_time(fid, flight_data_dir, lat, lon)
+    leg_id = detect_legs(
+        lat, lon, time_s,
+        gap_seconds=config.get_float("background", "leg_gap_seconds", default=8.0),
+        min_leg_size=config.get_int("background", "leg_min_size", default=10),
+        axis_deg=config.get_float("background", "leg_axis_deg", default=45.0),
+    )
+    return np.asarray(leg_id, dtype=int), np.asarray(time_s, dtype=float)
+
+
 def receptor_background(
     jacobian_file, config, domain_sensitivity=None, fid: str | None = None, details: dict | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
@@ -619,7 +641,8 @@ def receptor_background(
     * ``domain_sensitivity_quantile`` (default 1.0) — restrict the planar fit to
       the receptors whose domain sensitivity is in this lowest fraction, so the
       baseline is defined only by air the inversion domain does not influence.
-      1.0 uses all receptors (no restriction).
+      1.0 uses all receptors (no restriction). How the sensitivity is measured is
+      chosen by the caller (``domain_sensitivity_weighting`` in the pipeline).
     * ``constant_value`` for the constant fallback (defaults to
       ``[observations] baseline``)
     * ``use_leg_offsets`` (default false) — after the flight-wide plane, add a
@@ -701,14 +724,7 @@ def receptor_background(
     if config.get_bool("background", "use_leg_offsets", default=False):
         if fid is None:
             raise ValueError("[background] use_leg_offsets is enabled but no flight id was given")
-        flight_data_dir = config.get("background", "flight_data_dir")
-        time_s = _load_receptor_time(fid, flight_data_dir, lat, lon)
-        leg_id = detect_legs(
-            lat, lon, time_s,
-            gap_seconds=config.get_float("background", "leg_gap_seconds", default=8.0),
-            min_leg_size=config.get_int("background", "leg_min_size", default=10),
-            axis_deg=config.get_float("background", "leg_axis_deg", default=45.0),
-        )
+        leg_id, time_s = receptor_legs(lat, lon, config, fid)
         if details is not None:
             details["leg_id"] = np.asarray(leg_id, dtype=int)
         offset = fit_leg_offsets(
