@@ -83,6 +83,7 @@ class InversionContext:
     buffer: object = None                              # halo_oe.buffer.Buffer, or None
     buffer_op: object = None                           # forward operator for the buffer block
     discontinuity_mask: np.ndarray | None = None        # bool per receptor; True = drop (leg-edge footprint QC)
+    background_details: list | None = None             # per flight: what defined the background (saved in bundles)
 
     @property
     def n_flights(self) -> int:
@@ -147,6 +148,7 @@ def load_context(cfg: Config, inventories, flights=None) -> InversionContext:
     grid = core = priors = buffer = None
     jfs, bases, buf_bases, backgrounds, bg_offsets, zs, raws, Rs, flight_ids, flight_index, disc_masks = \
         [], [], [], [], [], [], [], [], [], [], []
+    bg_details = []
     for fi, (fid, path) in enumerate(paths):
         jf = JacobianFile(path)
         if grid is None:
@@ -167,7 +169,9 @@ def load_context(cfg: Config, inventories, flights=None) -> InversionContext:
         else:
             base_f = jf.operator(active=core.active, in_memory=in_memory, row_chunk=row_chunk)
         sens = base_f.matvec(np.ones(core.n_active))
-        bg_f, bg_offset_f = receptor_background(jf, cfg, domain_sensitivity=sens, fid=fid)
+        det_f = {}
+        bg_f, bg_offset_f = receptor_background(jf, cfg, domain_sensitivity=sens, fid=fid, details=det_f)
+        bg_details.append(det_f)
         disc_masks.append(flag_footprint_discontinuities(jf, cfg, fid=fid)
                            | flag_water_affected_footprints(jf, cfg)
                            | flag_excluded_legs(jf, cfg, fid=fid))
@@ -192,7 +196,7 @@ def load_context(cfg: Config, inventories, flights=None) -> InversionContext:
                        raw=np.concatenate(raws), baseline=background)
     return InversionContext(cfg, grid, core, base, background, background_offset, obs, priors,
                             jfs, flight_ids, np.concatenate(flight_index), buffer, buffer_op,
-                            np.concatenate(disc_masks))
+                            np.concatenate(disc_masks), bg_details)
 
 
 def _offset_pieces(cfg, flight_index):

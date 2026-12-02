@@ -372,7 +372,11 @@ directory bundle: `factors.npz` (posterior mean + the covariance factors
 `Sa`/`W = Sa Hᵀ`/Cholesky of `G`, which reproduce `aᵀx̂` and `aᵀŜa` *exactly* — no
 operator), `fields.nc` (geometry, super-category prior fields on active cells,
 per-receptor obs/background/enhancement/modeled/flight/outlier flag, and the
-buffer super-cell geometry if a buffer was used), and `layout.json` /
+buffer super-cell geometry if a buffer was used, and what defined the background:
+`receptor_domain_sensitivity`, `receptor_bg_eligible` (domain-insensitive receptors allowed in
+the fit), `receptor_bg_envelope` (the lower-envelope receptors that defined the plane),
+`receptor_leg_id`, and per-flight `bg_plane_coeffs` / `bg_plane_center`; older bundles can be
+backfilled with `scripts/backfill_background_details.py`), and `layout.json` /
 `report.json` / `config.ini` (the *effective* config, including any `--set`
 overrides). The bundle proper is tens of MB (dominated by `W`), even carrying the
 full cross-covariance.

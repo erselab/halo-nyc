@@ -139,6 +139,39 @@ def test_reaggregate_to_total():
         assert np.isclose(mean, res.report.posterior[0], rtol=1e-6)
 
 
+def test_background_details_saved():
+    """The receptors that defined the background, and the plane itself, are saved and
+    reproduce the saved background exactly."""
+    if not HAVE_DEPS:
+        print("  skip test_background_details_saved (deps missing)")
+        return
+    from halo_oe.background import polynomial_design
+    with tempfile.TemporaryDirectory() as tmp:
+        _write_jacobian(os.path.join(tmp, "f1.nc"), 40, seed=1)
+        _write_emis(os.path.join(tmp, "emis.h5"))
+        cfg = _cfg(tmp)
+        cfg.set("background", "domain_sensitivity_quantile", "0.5")
+        ctx = load_context(cfg, inventories=["edgar"])
+        res = invert(ctx, "edgar")
+        bundle = os.path.join(tmp, "bundle")
+        save_inversion(bundle, ctx, res)
+        with netCDF4.Dataset(os.path.join(bundle, "fields.nc")) as ds:
+            for v in ("receptor_domain_sensitivity", "receptor_bg_eligible", "receptor_bg_envelope",
+                      "receptor_leg_id", "bg_plane_coeffs", "bg_plane_center"):
+                assert v in ds.variables, v
+            elig = np.asarray(ds["receptor_bg_eligible"][:]).astype(bool)
+            env = np.asarray(ds["receptor_bg_envelope"][:]).astype(bool)
+            sens = np.asarray(ds["receptor_domain_sensitivity"][:])
+            lat, lon = np.asarray(ds["receptor_lat"][:]), np.asarray(ds["receptor_lon"][:])
+            bg = np.asarray(ds["receptor_background"][:])
+            c = np.asarray(ds["bg_plane_coeffs"][0]); c0 = np.asarray(ds["bg_plane_center"][0])
+        assert env.sum() > 3 and (env <= elig).all()                # envelope is a subset of eligible
+        assert 0.4 < elig.mean() < 0.6                               # lowest 50% of sensitivity
+        assert sens[elig].max() <= sens[~elig].min()
+        plane = polynomial_design(lat - c0[0], lon - c0[1], 1) @ c[np.isfinite(c)]
+        assert np.allclose(plane, bg, atol=1e-12)                    # no leg offsets in this config
+
+
 def _run_all():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for fn in fns:

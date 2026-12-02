@@ -97,6 +97,7 @@ def fit_lower_envelope_surface(
     quantile: float = 0.25,
     n_iter: int = 5,
     fit_mask: np.ndarray | None = None,
+    return_keep: bool = False,
 ):
     """Fit a polynomial surface to the lower envelope of ``value``.
 
@@ -108,7 +109,8 @@ def fit_lower_envelope_surface(
     columns carry the enhancement we are retrieving) from defining the baseline.
 
     Returns ``(coeffs, design_all)`` where ``design_all @ coeffs`` evaluates the
-    background at every input point.
+    background at every input point; with ``return_keep=True`` also the boolean
+    mask of the points that defined the final surface (the lower envelope).
 
     Parameters
     ----------
@@ -154,6 +156,8 @@ def fit_lower_envelope_surface(
         keep = new_keep
         coeffs, *_ = np.linalg.lstsq(design[keep], value[keep], rcond=None)
 
+    if return_keep:
+        return coeffs, design, keep
     return coeffs, design
 
 
@@ -589,7 +593,7 @@ def _load_receptor_time(fid: str, flight_data_dir: str, receptor_lat, receptor_l
 
 
 def receptor_background(
-    jacobian_file, config, domain_sensitivity=None, fid: str | None = None
+    jacobian_file, config, domain_sensitivity=None, fid: str | None = None, details: dict | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return ``(background, leg_offset)``, each length ``n_receptors``.
 
@@ -635,6 +639,13 @@ def receptor_background(
         observation file when ``use_leg_offsets`` is enabled. Not needed
         otherwise.
 
+    details:
+        Optional dict, filled (planar method) with what defined the background, so it
+        can be saved in the bundle: ``domain_sensitivity``, ``fit_eligible`` (bool, the
+        domain-insensitive receptors allowed in the fit), ``envelope`` (bool, the
+        receptors that defined the final plane), ``leg_id`` (int, -1 when leg offsets are
+        off), ``plane_coeffs`` and ``plane_center`` (lat, lon the design is centred on).
+
     Falls back to a constant if receptor coordinates are unavailable.
     """
     method = config.get("background", "method", default="planar")
@@ -662,15 +673,24 @@ def receptor_background(
         fit_mask = domain_insensitive_mask(domain_sensitivity, q)
 
     quantile = config.get_float("background", "envelope_quantile", default=0.25)
-    coeffs, design = fit_lower_envelope_surface(
+    coeffs, design, keep = fit_lower_envelope_surface(
         lat, lon, obs,
         degree=config.get_int("background", "degree", default=1),
         quantile=quantile,
         n_iter=config.get_int("background", "n_iter", default=5),
         fit_mask=fit_mask,
+        return_keep=True,
     )
     background = design @ coeffs
     offset = np.zeros(n)
+    if details is not None:
+        details.update(
+            domain_sensitivity=(np.asarray(domain_sensitivity, dtype=float) if domain_sensitivity is not None
+                                else np.full(n, np.nan)),
+            fit_eligible=(np.asarray(fit_mask, dtype=bool) if fit_mask is not None else np.ones(n, dtype=bool)),
+            envelope=np.asarray(keep, dtype=bool), leg_id=np.full(n, -1, dtype=int),
+            plane_coeffs=np.asarray(coeffs, dtype=float),
+            plane_center=(float(np.mean(lat)), float(np.mean(lon))))
 
     if config.get_bool("background", "use_leg_offsets", default=False):
         if fid is None:
@@ -683,6 +703,8 @@ def receptor_background(
             min_leg_size=config.get_int("background", "leg_min_size", default=10),
             axis_deg=config.get_float("background", "leg_axis_deg", default=45.0),
         )
+        if details is not None:
+            details["leg_id"] = np.asarray(leg_id, dtype=int)
         offset = fit_leg_offsets(
             obs, background, leg_id, time_s, fit_mask=fit_mask, quantile=quantile,
             prior_stddev=config.get_float("background", "leg_offset_stddev", default=0.05),
