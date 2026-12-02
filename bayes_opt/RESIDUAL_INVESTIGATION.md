@@ -3924,3 +3924,202 @@ transport factor on H, exact from the factors as a scalar on H Sa Hᵀ and
 xa's signal) and check whether one factor reconciles the inventories;
 (2) move along-leg ramps into the background and re-test; (3) make M6 a
 pipeline option and do one production run.
+
+## 37. Independent NYC tower data: posterior evaluation, background levels, and where HALO's background is defined (2026-12-02)
+
+§36.8 showed the NYC totals are set by an emission/background degeneracy that
+HALO alone cannot break. This section brings in independent in-situ data.
+
+### 37.1 Data
+
+`evaluation/` (gitignored; added 2026-12-02): hourly CH₄ at six towers, Jul–Aug
+2023, and an HRRR-STILT footprint for every site-hour (1,488 per site; 0.01°,
+40–42 °N, 75–72.5 °W, 8 back-hours; units ppm per µmol m⁻² s⁻¹, as the HALO
+Jacobians).
+
+| site | network / file | intake | role |
+|---|---|---|---|
+| ASRC (Manhattan) | Commane group (`*_1h_merge_*.txt`, hour-end stamps) | 56 m | urban |
+| Rutgers (NJ) | Commane group | 20 m | urban |
+| LDEO (Palisades) | Commane group | 18 m | rural / background |
+| MNY Mineola | `*-2023-ch4-*-1-hour-v20250319.csv` (hour-start stamps, flags) | 62 m | urban |
+| HCT Hamden | same as MNY | 55 m | rural / background |
+| SNJ Stockholm | same as MNY | 53 m | rural / background |
+
+Mineola is listed as a Commane site in their ReadMe, but this 62 m record is in
+the other files' format; its calibration chain is unconfirmed. The Commane
+ReadMe asks to be contacted (co-authorship may be appropriate) if the data are
+used in a presentation or publication. Footprint file times are taken as the
+start of the observed hour (to be confirmed).
+
+`scripts/build_tower_footprints.py` stacks the footprints (summed over the 8
+back-hours) into `evaluation/tower_footprints_2023JulAug.npz` (8,928 × 50,000).
+
+### 37.2 Method
+
+- **Background** (Commane group, ACP paper): at each rural site (SNJ, HCT,
+  LDEO) the upper 10% is dropped; per hour, 1,000 bootstrap resamples per site
+  over a centred 240 h window (≥ 50% availability); background = mean of all
+  resample means, spread = uncertainty. Difference from the paper: the 10%
+  threshold uses the record available here (2023 for SNJ/HCT, Jul–Aug 2023 for
+  LDEO), not Jan 2023–Dec 2024.
+- **Scenarios** (`scripts/tower_evaluation.py`): 15 posterior flux maps on the
+  inversion grid -- for each of M3T, EDGAR, EPA: prior, reference posterior, M6
+  posterior, and two looser-prior M6 posteriors (§36.4) -- built from saved
+  factors (one W pass per bundle; cached in `evaluation/tower_scenarios.npz`).
+  The NYC box spans ~5–149 Gg yr⁻¹ across them. Modelled tower enhancement =
+  footprint · flux (nearest inversion cell; all footprint cells are inside the
+  core).
+- **Scoring**: well-mixed afternoon hours 16–21 UTC (12–17 EDT), all Jul–Aug
+  days and the four flight days; mean observed vs modelled enhancement,
+  correlation, bias, RMSE at ASRC, MNY, Rutgers (`figures/tower_evaluation/scores.csv`,
+  `hourly.csv`).
+
+### 37.3 First result, and why it cannot be read at face value
+
+With the three-site background as specified (all days / flight days, ppb):
+
+| site | observed | M3T prior | M3T ref | M3T + M6 | EDGAR/EPA posteriors | looser-prior posteriors |
+|---|---|---|---|---|---|---|
+| MNY | 23.4 / 32.3 | 21.6 / 24.0 | 13.2 / 14.0 | 15.8 / 15.0 | 10.9–11.4 / 10.2–10.6 | 6.6–13.2 / 3.7–10.1 |
+| Rutgers | 40.3 / 44.4 | 24.3 / 12.3 | 24.6 / 12.2 | 18.1 / 11.1 | 17.7–18.5 / 8.2–9.6 | 14.7–20.5 / 8.4–13.2 |
+| ASRC | 234 / 352 | 84 / 52 | 28 / 15 | 36 / 22 | 18–21 / 10–11 | 7–25 / 4–14 |
+
+ASRC is ~10× every scenario and uncorrelated (r ≈ 0): dominated by very local
+Manhattan sources a 1 km map cannot resolve; not useful for the NYC box. At face
+value MNY favours the higher (prior) emissions. But the background itself has a
+problem (§37.4).
+
+### 37.4 The rural sites disagree by 30–48 ppb
+
+Per-site backgrounds (upper 10% removed, 240 h centred mean; figure
+`tower_running_means_vs_halo.png`):
+
+| site (ASL + intake) | Jul–Aug mean | vs LDEO |
+|---|---|---|
+| SNJ (406 + 53 m) | 2050.7 ppb | +35.5 (> 0 in 100% of hours) |
+| HCT (204 + 55 m) | 2038.0 ppb | +24.1 (100%) |
+| LDEO (139 + 18 m) | 2014.0 ppb | — |
+
+As a plane: ~110 ppb per 100 km, always toward the NNW (343°). It persists in
+well-mixed afternoons (daily low percentiles 16–21 UTC: SNJ − LDEO +48, HCT −
+LDEO +37 ppb). The three sites share the same ±10–20 ppb multi-day variations;
+only the levels differ, by a near-constant amount. That, the size (regional
+background gradients are typically a few–10 ppb per 100 km), and the pattern
+(LDEO, the Commane site, below both SNJ and HCT, which differ by only 5–12 ppb)
+point to an **inter-network calibration/processing offset** rather than a real
+gradient. SNJ additionally starts only on 27 July and drifts upward vs HCT
+through August (~0 → +15 ppb). Consequences: when SNJ is missing (43% of hours;
+only 39% of hours have all three sites) the three-site average drops by ~8 ppb,
+and every urban enhancement absorbs whatever offset exists between its own
+network and the mixed background.
+
+### 37.5 Network-consistent backgrounds
+
+`scripts/tower_background_variants.py` (`scores_background_variants.csv`):
+backgrounds from SNJ + HCT (dropout-corrected), LDEO only, all three
+(dropout-corrected: each site's mean offset removed before averaging), and the
+original.
+
+| MNY mean afternoon enhancement | all days | flight days |
+|---|---|---|
+| SNJ + HCT background | **10.0** | **21.4** |
+| three sites, dropout-corrected | 19.8 | 29.9 |
+| LDEO background | **39.7** | **47.4** |
+| modelled range over scenarios | 8–22 | 5–24 |
+
+- SNJ + HCT: MNY matches the EDGAR/EPA and looser M3T posteriors (10.9–13.2), sits
+  a little below the M3T reference/M6 (13–16) and well below the M3T prior (21.6):
+  towers favour the lower emissions.
+- LDEO: MNY is above every scenario, the M3T prior included: every posterior too low.
+- The ~30 ppb background choice is as large as the urban signal, so **mean levels
+  cannot decide the NYC box until the calibration chain of MNY (and the SNJ/HCT vs
+  LDEO offset) is known.** Rutgers behaves the same (27 vs 57 ppb vs 15–25 modelled).
+- **Correlations do not depend on the (smooth) background** and are informative.
+  MNY: 0.43–0.51 (all days) / 0.63–0.67 (flight days) for M3T prior/reference/M6;
+  0.42–0.46 / 0.55–0.64 for EDGAR/EPA + M6; 0.22 / 0.57–0.60 for M3T α = 4; **−0.11 /
+  0.14–0.17 for M3T α = 16** (NYC box ≈ 5); 0.22 / 0.40–0.42 for EPA matched-core σ.
+  The loosest priors, which drive the NYC box toward zero, degrade the timing match
+  at Mineola: mild, background-independent evidence against them.
+
+### 37.6 Tower background vs the background HALO assumes
+
+`scripts/tower_background_vs_halo.py`, `plot_tower_running_means.py`
+(`background_vs_halo.csv/png`, `tower_running_means_vs_halo.png`). HALO's
+background (reference run) = lower-envelope plane + pre-fitted leg offsets +
+solved per-flight offset, in column XCH₄. HALO's lidar weighting puts only
+~14–15% of its weight below 1 km and 20–22% below 1.5 km.
+
+- **Level.** HALO flight-mean background 1974–2011 ppb, 20–58 ppb (mean 39) below
+  the three-site surface background, mostly at or below LDEO: expected for a
+  column weighted to the free troposphere. Tower levels cannot be used directly as
+  HALO's background.
+- **Flight-to-flight.** The 240 h background is nearly flat across the flights
+  (±6 ppb) and does not track HALO's ±19 ppb flight-to-flight changes (r = −0.36).
+  Raw daytime rural values do: HCT r = 0.82 (n = 5; 0.95 ppb HALO per ppb HCT),
+  LDEO r = 0.62 (n = 6; 0.30), SNJ r = −0.17 (n = 4). HALO's day-to-day background
+  changes are real and seen at the surface; a 10-day background removes them.
+- **Within-flight drift.** HALO's background falls 20–26 ppb h⁻¹ on `726_2`,
+  `728_1`, `728_2` (+3 to +6 on the others). Rural sites also fall then
+  (`728_1`: SNJ −20, LDEO −20 ppb h⁻¹; others weaker; `726_1` disagrees). A surface
+  drop of that size is normal boundary-layer dilution, but a column should barely
+  change under vertical mixing; a column background drifting as fast as the
+  surface suggests part of HALO's "background" is instrument/retrieval drift with
+  elapsed time (cf. §28.3).
+- **Gradients.** HALO's planes: 22–202 ppb per 100 km, direction varying by flight
+  (NNW on `726_1`/`805`, SE on the `728` flights). Rural sites (raw daytime):
+  180–220 ppb per 100 km toward SNJ (NNW) every time -- but see §37.4.
+
+### 37.7 Where HALO's background is defined
+
+`scripts/halo_background_points.py` (`halo_background_points.png/csv`)
+replicates the envelope fit exactly (saved plane reproduced to ~10⁻¹² ppb) from
+the domain sensitivity (Jacobian row sums over the core, streamed once; cached
+in `runs/inv_m3t_6flight/domain_sensitivity.npz`).
+
+- 143–199 envelope receptors per flight (of 569–795 eligible) define each plane.
+  They lie mostly **east/north-east of NYC** (western Long Island, Long Island
+  Sound, the CT shore; centroid ≈ 41.0 °N, 73.4 °W on every flight), and **up to
+  41% are inside the NYC box** (`726_1`, `728_1`, `728_2`), some within 0.6 km of
+  Rutgers (`805`) and 1.8 km of ASRC (`728_1`).
+- "Domain-insensitive" is the *unweighted* footprint sum over the core: a receptor
+  over the city with a fast, deep-mixed footprint qualifies. It is not a selection
+  of clean air.
+- SNJ is never within 35 km of a defining receptor; LDEO is within 4.5–11 km on
+  four flights, HCT 2.8 km on `809`. The plane evaluated at the rural towers
+  (plane + mean leg offset + per-flight offset) varies by flight from 1891 to 2128
+  ppb at SNJ, 1963–2089 at HCT, 1945–2059 at LDEO; at SNJ this is extrapolation,
+  and on `728_1` the plane puts SNJ ~70 ppb *below* HCT where the towers put it
+  above.
+
+These receptors are now saved in every bundle (`fields.nc`:
+`receptor_domain_sensitivity`, `receptor_bg_eligible`, `receptor_bg_envelope`,
+`receptor_leg_id`, `bg_plane_coeffs`, `bg_plane_center`), written by the
+pipeline (`receptor_background(details=...)`, `io_bundle.write_background_details`)
+and backfilled into the nine 6-flight bundles with
+`scripts/backfill_background_details.py` (each reproducing its saved background
+to 2×10⁻¹⁵ ppm).
+
+### 37.8 Verdict
+
+1. The towers cannot yet fix the NYC level: the mean-level comparison hinges on a
+   30–48 ppb offset between the rural sites (most likely inter-network) that is as
+   large as the urban signal; with an SNJ + HCT background Mineola favours the
+   lower posteriors, with LDEO every posterior is too low.
+2. Background-independent timing at Mineola (and Rutgers) supports the moderate
+   posteriors (reference, M6, EDGAR/EPA + M6) and argues against the loosest
+   priors that drive the NYC box toward zero.
+3. HALO's day-to-day background changes are corroborated by raw rural surface
+   data; its within-flight drift is larger than a column should show and its
+   spatial gradient is poorly constrained, because the background is anchored on
+   north-eastern, sometimes urban-adjacent receptors and extrapolated linearly.
+
+**Next steps.** (1) Ask the data providers which calibration chain produced the
+MNY 62 m record and whether the SNJ/HCT vs LDEO difference is a known offset;
+redo §37.5 with the answer. (2) Select HALO background receptors by
+emission-weighted sensitivity (prior-weighted footprint), not the unweighted sum,
+and re-solve from the factors (only d changes). (3) Compare HALO's background with
+a column boundary-condition model sampled with HALO's weighting function
+(`boundary_condition_pipeline.py`), the column-space check the towers cannot
+provide. (4) If the calibration question resolves, assimilate the towers jointly
+with HALO to break the §36.8 degeneracy.
