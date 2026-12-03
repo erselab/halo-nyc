@@ -3,8 +3,9 @@
 Inputs (presentations/):
   tests_summary.csv, tests_summary_v2.csv        columns area, section, what was tested, how, result, status
   tests_highlights.csv, tests_highlights_v2.csv  columns theme, test, key result, verdict
-Outputs: table1_tests_summary[_v2].png/.pdf (11 in wide),
-         table1_tests_highlights[_v2].png/.pdf (24 in wide, poster fonts 32/40/48 pt)
+Outputs: table1_tests_summary_v2.png/.pdf (11 in wide),
+         table1_tests_highlights_v2.png/.pdf (24 in wide, poster fonts 32/40/48 pt)
+The v1 tables and their CSVs are in presentations/archive/.
 Edit a CSV row and re-run to update a table. The Markdown versions
 (TESTS_TABLE*.md, TESTS_HIGHLIGHTS*.md) are maintained by hand.
 """
@@ -135,10 +136,8 @@ def highlights_table(out, csv, name, chip_height=False):
 def main():
     out = outdir_from_args(__doc__)
     apply_figure_style(sizes=(9, 8, 7))
-    summary_table(out, "tests_summary.csv", "table1_tests_summary", widths=(0.055, 0.30, 0.47), wrap_test=46)
     summary_table(out, "tests_summary_v2.csv", "table1_tests_summary_v2", widths=(0.07, 0.29, 0.465),
                   wrap_test=44, wrap_sec=9)
-    highlights_table(out, "tests_highlights.csv", "table1_tests_highlights")
     highlights_table(out, "tests_highlights_v2.csv", "table1_tests_highlights_v2", chip_height=True)
 
 
