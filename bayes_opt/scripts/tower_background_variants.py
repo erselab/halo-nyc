@@ -54,7 +54,7 @@ def corrected_mean(B, sites):
 def main():
     hourly = pd.read_csv(f"{OUT}/hourly.csv", parse_dates=["time"])
     hourly["time"] = pd.to_datetime(hourly.time, utc=True)
-    scen = [c for c in hourly.columns if c.split()[0] in ("M3T", "EDGAR", "EPA")]
+    scen = [c for c in hourly.columns if c.split()[0].rstrip(",") in ("M3T", "EDGAR", "EPA")]
     obs = TE.load_obs()
     hours = pd.date_range("2023-07-01", "2023-08-31 23:00", freq="h", tz="UTC")
     B = site_backgrounds(obs, hours)
