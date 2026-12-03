@@ -183,7 +183,7 @@ $$
 \log p(\mathbf d) = -\frac{1}{2} \left( \mathbf d^{\mathsf T} \mathbf G^{-1} \mathbf d + \log \det \mathbf G + n \log 2 \pi \right)
 $$
 
-The correlation length L was profiled over 20–150 km. Removing the pre-fitted leg offsets changes the data (the mean innovation rises from 6.9 to 26.4 ppb). So the evidence is compared with M6 refitted on the same surface-only data.
+The fit is a joint maximisation over all the σ's; the method is in `M6_ERROR_MODEL.md` §3, "How the σ's are fitted". The correlation length L was profiled over 20–150 km. Removing the pre-fitted leg offsets changes the data (the mean innovation rises from 6.9 to 26.4 ppb). So the evidence is compared with M6 refitted on the same surface-only data.
 
 | case (surface-only background) | NYC box (Gg/yr) | core | Δ log L vs M6 | DOFS | biased legs (z above 3) | fitted σ's (ppb) |
 |---|---|---|---|---|---|---|

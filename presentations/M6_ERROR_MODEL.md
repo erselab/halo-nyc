@@ -167,6 +167,68 @@ $$
 - The short-range (1.5 km) term fits to zero when the 40 km term is present, so M6 drops it.
 - $\alpha$ is held at 1 because freeing it runs away: M5 and M7 in Table 2 reach $\alpha \approx 9$ and 16.
 
+### How the σ's are fitted: joint maximum marginal likelihood
+
+**The marginal likelihood.** The state is integrated out. With the linear model and Gaussian prior and errors,
+
+$$
+\mathbf z = \mathbf H \mathbf x + \boldsymbol{\varepsilon}, \qquad \mathbf x \sim \mathcal N(\mathbf x_a, \mathbf S_a), \qquad \boldsymbol{\varepsilon} \sim \mathcal N(\mathbf 0, \mathbf R(\theta))
+$$
+
+the innovation has a Gaussian distribution that no longer involves x:
+
+$$
+\mathbf d = \mathbf z - \mathbf H \mathbf x_a \sim \mathcal N \left( \mathbf 0, \mathbf G(\theta) \right), \qquad \mathbf G(\theta) = \mathbf H \mathbf S_a \mathbf H^{\mathsf T} + \mathbf R(\theta)
+$$
+
+Its log density, as a function of the error-model parameters θ, is the log marginal likelihood:
+
+$$
+\mathcal L(\theta) = \log p(\mathbf d \mid \theta) = -\frac{1}{2} \mathbf d^{\mathsf T} \mathbf G(\theta)^{-1} \mathbf d - \frac{1}{2} \log \det \mathbf G(\theta) - \frac{n}{2} \log 2\pi
+$$
+
+The first term rewards a G large enough to explain the misfit. The second penalises a G larger than needed. `fig_sigma_fit` shows the two terms trading off for each M6 σ.
+
+**The parameters.** For M6, θ = (s, σ_L, σ_D), and R is linear in their squares:
+
+$$
+\mathbf R(\theta) = s^2 \mathbf I + \sigma_L^2 \mathbf B \mathbf B^{\mathsf T} + \sigma_D^2 \mathbf C_{40} = \sum_k \theta_k^2 \mathbf K_k
+$$
+
+The comparison models add parameters of the same kind: σ_a (1.5 km term), σ_r (ramps), σ_J and σ_T (leg jumps and drift), σ_t (continuous-time term), or α, which multiplies the core part of H Sₐ Hᵀ. Correlation ranges and time scales (1.5 or 40 km, τ) are either profiled on a grid with the σ's refitted at each value (§34.5; `leg_time_correlation.py`) or fitted as one more element of θ.
+
+**The optimisation.** All elements of θ are fitted together, not one at a time:
+
+$$
+\hat\theta = \arg\max_{\theta} \mathcal L(\theta)
+$$
+
+- **Parameterisation:** each σ is optimised as φ = log σ, which keeps it positive and makes the search scale-free.
+- **Optimiser:** Nelder–Mead simplex (`scipy.optimize.minimize`), tolerances 10⁻³ in φ (about 0.1% in σ) and 0.05 in log L. Each model is warm-started from the best model fitted before it.
+- **Each evaluation is exact.** H Sₐ Hᵀ is fixed and comes from the saved factors, as G_ref − R_ref. So each evaluation builds G(θ), takes one Cholesky factorisation of the n × n matrix (n = 8,078), and reads off both terms:
+
+$$
+\mathbf G = \mathbf L \mathbf L^{\mathsf T}, \qquad \mathbf d^{\mathsf T} \mathbf G^{-1} \mathbf d = \lVert \mathbf L^{-1} \mathbf d \rVert^2, \qquad \log \det \mathbf G = 2 \sum_i \log L_{ii}
+$$
+
+**What the optimum means.** At the optimum the derivative with respect to each θ_k vanishes. Since the derivative of G with respect to θ_k is 2θ_k K_k:
+
+$$
+\frac{\partial \mathcal L}{\partial \theta_k} = \theta_k \left[ \mathbf d^{\mathsf T} \mathbf G^{-1} \mathbf K_k \mathbf G^{-1} \mathbf d - \mathrm{tr} \left( \mathbf G^{-1} \mathbf K_k \right) \right] = 0
+$$
+
+For each error component, the misfit that lands on that component's pattern equals what the model expects it to be. If every term of G were scaled by one common factor, this condition would give reduced χ² = dᵀG⁻¹d / n = 1 exactly. Only R is scaled here, so χ² ≈ 1 rather than exactly 1 (1.002 for M6).
+
+**Precision of the fitted σ's.** The curvature of the log likelihood around the optimum sets how well each σ is determined. The white noise and the 40 km term are sharply pinned: halving or doubling either costs 1,000–3,700 log-likelihood units. The leg-offset σ is only weakly pinned: 7–28 ppb all lie within 15 units of the best fit (`fig_sigma_fit`).
+
+**Comparing error models.** Models are compared on the same d by Δ log L. Parameter counts are penalised with the Bayesian or Akaike information criterion, where k is the number of fitted parameters:
+
+$$
+\mathrm{BIC} = k \log n - 2 \mathcal L(\hat\theta), \qquad \mathrm{AIC} = 2k - 2 \mathcal L(\hat\theta)
+$$
+
+Table 2 reports Δ BIC relative to M6. A model that changes the background, and so changes d, cannot be compared this way. For that reason the ablation always compares against M6 refitted on the same data.
+
 ### Other error models used for comparison
 
 All of these share the same building blocks. Each applies within a flight only; there are no correlations between flights.
