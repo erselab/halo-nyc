@@ -1,18 +1,18 @@
 test_group,test,nyc_box_prior_GgYr,nyc_box_posterior_GgYr,nyc_box_posterior_sd_GgYr
-Prior inventory,M3T,149.07,84.47,8.25
-Prior inventory,EDGAR,73.56,72.65,1.72
-Prior inventory,EPA (GEPA),65.87,64.18,2.11
-Prior correlation length,all sectors 5 km,149.07,82.31,8.39
-Prior correlation length,all sectors 20 km,149.07,19.54,13.89
-Prior correlation length,natural gas 20 km only,149.07,22.49,13.63
-Prior correlation length,"landfill, wastewater, other 20 km",149.07,73.85,9.19
-Prior σ matched to M3T,"EDGAR, α = 36.5",73.56,53.77,8.72
-Prior σ matched to M3T,"EPA (GEPA), α = 31.7",65.87,31.87,9.67
-Prior scale α (core),α = 0.1,149.07,129.57,3.97
-Prior scale α (core),α = 0.25,149.07,114.83,5.47
-Prior scale α (core),α = 0.5,149.07,100.83,6.78
-Prior scale α (core),α = 0.75,149.07,91.55,7.62
-Prior scale α (core),α = 1,149.07,84.47,8.25
-Prior scale α (core),α = 1.5,149.07,73.78,9.2
-Prior scale α (core),α = 4,149.07,45.22,11.75
-Prior scale α (core),α = 16,149.07,5.14,15.81
+Prior inventory,M3T,149.07,89.2,7.66
+Prior inventory,EDGAR,73.56,72.86,1.71
+Prior inventory,EPA (GEPA),65.87,64.8,2.11
+Prior correlation length,all sectors 5 km,149.07,87.89,7.76
+Prior correlation length,all sectors 20 km,149.07,48.34,12.41
+Prior correlation length,natural gas 20 km only,149.07,50.02,12.21
+Prior correlation length,"landfill, wastewater, other 20 km",149.07,81.12,8.39
+Prior σ matched to M3T,"EDGAR, α = 36.5",73.56,61.88,8.34
+Prior σ matched to M3T,"EPA (GEPA), α = 31.7",65.87,47.48,9.07
+Prior scale α (core),α = 0.1,149.07,126.78,3.81
+Prior scale α (core),α = 0.25,149.07,113.06,5.17
+Prior scale α (core),α = 0.5,149.07,101.42,6.35
+Prior scale α (core),α = 0.75,149.07,94.31,7.1
+Prior scale α (core),α = 1,149.07,89.2,7.66
+Prior scale α (core),α = 1.5,149.07,81.98,8.49
+Prior scale α (core),α = 4,149.07,65.19,10.65
+Prior scale α (core),α = 16,149.07,44.68,14.03

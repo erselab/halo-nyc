@@ -1,5 +1,7 @@
 # Archived presentation figures
 
+`m6/` holds the poster set as it was under the M6 error model (white noise + per-leg offsets + 40 km mismatch; NYC box 84.5 ± 8.2), archived on 2026-12-03 when the poster moved to the best-fitting continuous-time error model. Regenerate with `--variant m6` (outputs get an `_m6` suffix).
+
 Moved here on 2026-12-03, when `presentations/` became the poster set under the M6 error model (`../FIGURE_CAPTIONS.md`, "Poster set"). Captions for the earlier figures are in the "Earlier figure set" section of `../FIGURE_CAPTIONS.md`.
 
 | files | replaced by / status | why |

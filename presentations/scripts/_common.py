@@ -38,13 +38,16 @@ UMOL_S_TO_GG_YR = 5.0593e-7
 
 
 # Which inversion the result-dependent figures show (set by --variant):
-#   "m6"        -- default: the M6 observation-error model (§35.2: measurement +
-#                  jointly solved per-leg offsets + 40 km mismatch), from
-#                  bayes_opt/figures/m6/. Outputs carry no suffix (the poster set).
-#   "reference" -- the original reference run (1.5 km mismatch). Outputs get a
-#                  "_reference" suffix; the earlier copies are in presentations/archive/.
-VARIANT = "m6"
+#   "ct"        -- default: the best-fitting error model, a continuous error in flight
+#                  time (white + exponential-in-time + 40 km mismatch; plane-only
+#                  background, no per-flight offset; §38.4), from bayes_opt/figures/ct/
+#                  (bayes_opt/scripts/export_ct_results.py). Outputs carry no suffix.
+#   "m6"        -- the M6 model (measurement + per-leg offsets + 40 km mismatch, §35.2),
+#                  from bayes_opt/figures/m6/. Outputs get "_m6" (archived in archive/m6/).
+#   "reference" -- the original reference run (1.5 km mismatch). Outputs get "_reference".
+VARIANT = "ct"
 M6DATA = FIGDATA / "m6"
+CTDATA = FIGDATA / "ct"
 
 
 def outdir_from_args(description):
@@ -52,8 +55,8 @@ def outdir_from_args(description):
     p = argparse.ArgumentParser(description=description)
     p.add_argument("--outdir", default=str(DEFAULT_OUT),
                    help="output folder (default: presentations/scripts/output)")
-    p.add_argument("--variant", choices=["m6", "reference"], default="m6",
-                   help="inversion shown in result-dependent figures (default: m6)")
+    p.add_argument("--variant", choices=["ct", "m6", "reference"], default="ct",
+                   help="inversion shown in result-dependent figures (default: ct)")
     a = p.parse_args()
     VARIANT = a.variant
     out = Path(a.outdir)
@@ -104,9 +107,9 @@ def panel_letter(ax, letter, dx=-0.18, dy=1.02, fontsize=None):
 
 
 def save(fig, out, name, **kw):
-    """Write name.png (300 dpi) and name.pdf (vector) to out ("_reference" appended for --variant reference)."""
-    if VARIANT == "reference":
-        name = f"{name}_reference"
+    """Write name.png (300 dpi) and name.pdf (vector) to out ("_m6" / "_reference" appended for those variants)."""
+    if VARIANT != "ct":
+        name = f"{name}_{VARIANT}"
     fig.savefig(out / f"{name}.png", dpi=300, **kw)
     fig.savefig(out / f"{name}.pdf", **kw)
     print("wrote", out / f"{name}.png", "and .pdf")
@@ -116,6 +119,8 @@ def load_receptors():
     """Reference receptor table, or its M6 version (post_resid / bg_offset under M6;
     reference values kept as post_resid_ref / bg_offset_ref) for --variant m6."""
     import pandas as pd
+    if VARIANT == "ct":
+        return pd.read_csv(CTDATA / "receptors_ct.csv")
     return pd.read_csv(M6DATA / "receptors_m6.csv" if VARIANT == "m6" else RECEPTOR_CSV)
 
 

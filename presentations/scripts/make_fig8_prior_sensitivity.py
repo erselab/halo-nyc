@@ -10,7 +10,10 @@ Inputs (bayes_opt/figures/):
   m6/prior_sensitivity_m6.csv (bayes_opt/scripts/m6_prior_sensitivity.py): inventories,
   prior correlation length, prior scale α = 0.1-16 (core emissions) and EDGAR/EPA with M3T-matched prior σ;
   panel a's core totals too. The bad-leg rows are left out: M6 flags no biased legs.
-Outputs: fig8_prior_sensitivity[_reference].png/.pdf, nyc_box_sensitivity[_reference].csv
+  --variant ct (default) does the same under the best-fitting continuous-time error model,
+  from ct/prior_sensitivity_ct.csv (bayes_opt/scripts/export_ct_results.py priors).
+  --variant reference: the original rows above, under the reference error model.
+Outputs: fig8_prior_sensitivity[_m6|_reference].png/.pdf, nyc_box_sensitivity[_m6|_reference].csv
 """
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -28,8 +31,10 @@ POST, PRI = "#0072B2", "0.35"
 
 
 def nyc_box_table_m6():
-    """Every Fig 8 row under the M6 error model."""
-    t = pd.read_csv(_common.M6DATA / "prior_sensitivity_m6.csv")
+    """Every Fig 8 row under the M6 error model, or under the continuous-time model (--variant ct)."""
+    t = pd.read_csv(_common.CTDATA / "prior_sensitivity_ct.csv" if _common.variant() == "ct"
+                    else _common.M6DATA / "prior_sensitivity_m6.csv")
+    t = t.drop_duplicates(subset=["group", "test"])
     # M6 flags no biased legs, so the reference run's leg-exclusion test does not apply
     # (its values stay in the CSV)
     t = t[~t.group.str.startswith("Excluding")]
@@ -48,7 +53,7 @@ def nyc_box_table_m6():
 
 
 def nyc_box_table():
-    if _common.variant() == "m6":
+    if _common.variant() in ("m6", "ct"):
         return nyc_box_table_m6()[0]
     m = pd.read_csv(FIGDATA / "exclude_legs/mdm_retune.csv")
     sa = pd.read_csv(FIGDATA / "exclude_legs/mdm_sa_scale.csv")
@@ -91,12 +96,12 @@ def nyc_box_table():
 def main():
     out = outdir_from_args(__doc__)
     T = nyc_box_table()
-    csvname = "nyc_box_sensitivity" + ("_reference" if _common.variant() == "reference" else "") + ".csv"
+    csvname = "nyc_box_sensitivity" + ("" if _common.variant() == "ct" else "_" + _common.variant()) + ".csv"
     T.round(2).to_csv(out / csvname, index=False)
     apply_figure_style(sizes=(13, 11.5, 10.5))
     tot = pd.read_csv(FIGDATA / "inventory_comparison/totals.csv")
     tot = tot[(tot.category == "total") & (tot.bundle != "m3t_ref")].set_index("bundle")
-    if _common.variant() == "m6":                         # core totals under M6
+    if _common.variant() in ("m6", "ct"):                 # core totals under M6 / CT
         t6 = nyc_box_table_m6()[1].set_index("test")
         tot = pd.DataFrame({b: dict(prior=t6.loc[k, "prior_core"], posterior=t6.loc[k, "core"], post_sd=t6.loc[k, "core_sd"])
                             for b, k in (("m3t", "M3T"), ("edgar", "EDGAR"), ("epa", "EPA (GEPA)"))}).T
@@ -130,10 +135,14 @@ def main():
             sd = r.nyc_box_posterior_sd_GgYr
             if not np.isclose(r.nyc_box_prior_GgYr, M3T_NYC_PRIOR):
                 ax.plot(r.nyc_box_prior_GgYr, y, "o", mfc="white", mec=PRI, ms=9, mew=1.8, zorder=3)
-            ref = r.test == "M3T (reference run)" or (_common.variant() == "m6" and r.test == "M3T")
+            ref = r.test == "M3T (reference run)" or (_common.variant() in ("m6", "ct") and r.test == "M3T")
             ax.errorbar(r.nyc_box_posterior_GgYr, y, xerr=None if np.isnan(sd) else sd, fmt="D" if ref else "o",
                         color=POST, ms=10 if ref else 8, capsize=4, lw=1.8, zorder=4)
-            nudge = 3 if r.test in ("EDGAR", "EPA (GEPA)") else 0      # clear the prior marker
+            nudge = 0                                                    # clear the prior marker
+            if not np.isclose(r.nyc_box_prior_GgYr, M3T_NYC_PRIOR):
+                lab_x = r.nyc_box_posterior_GgYr + (0 if np.isnan(sd) else sd) + 2.5
+                if abs(lab_x - r.nyc_box_prior_GgYr) < 6:
+                    nudge = r.nyc_box_prior_GgYr + 3 - lab_x
             ax.text(r.nyc_box_posterior_GgYr + (0 if np.isnan(sd) else sd) + 2.5 + nudge, y,
                     f"{r.nyc_box_posterior_GgYr:.0f}", va="center", fontsize=10.5, color=POST)
             yt.append(y)
@@ -154,9 +163,14 @@ def main():
     ax.set_title(f"NYC box is below the M3T prior in every test, but spans {lo:.0f}–{hi:.0f} Gg yr$^{{-1}}$",
                  loc="left")
     ax.plot([], [], "D", color=POST, ms=9,
-            label="M3T prior, M6 (control)" if _common.variant() == "m6" else "reference run")
+            label={"m6": "M3T prior, M6 (control)", "ct": "M3T prior, continuous-time error"}.get(
+                _common.variant(), "reference run"))
     ax.plot([], [], "o", mfc="white", mec=PRI, mew=1.8, ms=9, label="prior (EDGAR, EPA rows)")
-    if _common.variant() == "m6":
+    if _common.variant() == "ct":
+        fig.text(0.07, 0.0, "All rows under the best-fitting error model (white noise + continuous error in flight time, "
+                 "τ ≈ 9 min + 40 km mismatch; plane-only background); exact re-solves from saved factors.\n"
+                 "Control prior correlation: natural gas 5 km, other sectors independent.", fontsize=9.5, color="0.4")
+    elif _common.variant() == "m6":
         fig.text(0.07, 0.0, "All rows under the M6 error model (white noise + per-leg offsets + 40 km mismatch); "
                  "exact re-solves from the control's saved factors. M6 flags no biased legs, "
                  "so the leg-exclusion test is not shown.\nControl prior correlation: natural gas 5 km, other sectors independent.", fontsize=9.5, color="0.4")

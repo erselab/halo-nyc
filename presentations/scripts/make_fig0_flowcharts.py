@@ -58,11 +58,26 @@ BOTTOM_ROW_M6 = [("③ Observation error R", "4.5 ppb measurement\n+ one offset 
                  BOTTOM_ROW[1], BOTTOM_ROW[2]]
 LEGEND_M6 = LEGEND + [("obs", "error covariance, σ's fitted by likelihood")]
 
+# Continuous-time (CT) versions (default --variant ct): the best-fitting model (§38.4) --
+# plane-only background, no per-flight offset, R = white + exponential-in-time + 40 km mismatch
+TOP_ROW_CT = [TOP_ROW[0],
+              ("① Fit background", "per-flight clean-air plane\n(lower envelope of receptors\nleast sensitive to the city)",
+               "fix", {}),
+              TOP_ROW[2],
+              ("④ Bayesian inversion", "solves jointly for\n• emission scale factors\n   (4 sectors, every grid cell)\n"
+               "• buffer emissions outside core", "sol", dict(bold=True, left=True)),
+              TOP_ROW[4]]
+BOTTOM_ROW_CT = [("③ Observation error R", "2.5 ppb measurement\n+ 38 ppb error wandering\n   in flight time (τ ≈ 9 min)\n"
+                  "+ 14 ppb mismatch\n   (correlated over 40 km)", "obs"),
+                 BOTTOM_ROW[1], BOTTOM_ROW[2]]
+
 
 def rows():
     """Box text for the current --variant."""
     if _common.variant() == "m6":
         return TOP_ROW_M6, BOTTOM_ROW_M6, LEGEND_M6
+    if _common.variant() == "ct":
+        return TOP_ROW_CT, BOTTOM_ROW_CT, LEGEND_M6
     return TOP_ROW, BOTTOM_ROW, LEGEND
 
 
@@ -98,7 +113,7 @@ def streamlined(out):
     top, bottom, legend = rows()
     nO, n1, n2, n4, n5 = [node(x, Y, t, b, k, lw=1.8 if o.get("bold") else 1.1, left=o.get("left", False))
                           for x, (t, b, k, o) in zip(xs, top)]
-    n3, nH, nP = [node(x, 8 if _common.variant() != "m6" else 9.5, t, b, k)
+    n3, nH, nP = [node(x, 8 if _common.variant() == "reference" else 9.5, t, b, k)
                   for x, (t, b, k) in zip([52, 71.5, 88], bottom)]
     my = Y - 1
     arr((nO["r"], my), (n1["l"], my))
@@ -180,13 +195,13 @@ def poster(out):
     xl = min(n4["cx"] - total / 2, W_IN - margin - total)
     B = []
     for (t, b, k), w in zip(BOTTOM_ROW, bw):
-        B.append(node(xl, 4.6 if _common.variant() != "m6" else 5.9, t, b, k))
+        B.append(node(xl, 4.6 if _common.variant() == "reference" else 5.9, t, b, k))
         xl += w + bgap
     n3, nH, nP = B
     arr((n3["cx"], n3["t"]), (n4["l"] + 0.6, n4["b"]), col=OBS_C, cs="arc3,rad=-0.12")
     arr((nH["cx"], nH["t"]), (nH["cx"], n4["b"]))
     arr((nP["cx"], nP["t"]), (n4["r"] - 1.2, n4["b"]), cs="arc3,rad=0.1")
-    ly = 3.9 if _common.variant() != "m6" else 4.4
+    ly = 3.9 if _common.variant() == "reference" else 4.4
     for k, lab in LEGEND:
         fc, ec = STY[k]
         ax.add_patch(FancyBboxPatch((margin, ly - 0.3), 0.9, 0.6, boxstyle="round,pad=0,rounding_size=0.12",
@@ -363,11 +378,13 @@ def configurations(out):
     """Matrix: where each term lives in each configuration, and what it gives."""
     import numpy as np
     res, sig = config_results()
-    cols = [("ref", "Reference\nrun"), ("m6", "M6\n(recommended)"), ("simple", "M6, simplified")]
+    ct = _common.variant() == "ct" and "cont" in res
+    rec = "cont" if ct else "m6"
+    cols = [("ref", "Reference\nrun"), ("m6", "M6" if ct else "M6\n(recommended)"), ("simple", "M6, simplified")]
     if "time" in res:
         cols.append(("time", "M6 simplified,\ntime-correlated legs"))
     if "cont" in res:
-        cols.append(("cont", "M6 simplified,\ncontinuous-time error"))
+        cols.append(("cont", "Continuous-time error\n(recommended)" if ct else "M6 simplified,\ncontinuous-time error"))
     cols.append(("none", "No leg-scale\nterms"))
     p = lambda c, k: sig[c][k] if c in sig else np.nan                       # noqa: E731
     leg_txt = {"ref": None, "m6": ("R", f"{p('m6', 'leg_ppb'):.0f} ppb, independent"),
@@ -401,7 +418,7 @@ def configurations(out):
     for j, (c, lab) in enumerate(cols):
         x = W0 + j * CW + CW / 2
         ax.text(x, HH / 2, lab, ha="center", va="center", fontsize=8.6, fontweight="bold",
-                color=SOL_C if c == "m6" else "#1b1b1b")
+                color=SOL_C if c == rec else "#1b1b1b")
     ax.plot([0.1, W0 + nC * CW + 0.2], [0, 0], color="#1b1b1b", lw=1)
     for i, (name, where, cells) in enumerate(rows_):
         y = -(i + 0.5) * RH
@@ -429,7 +446,7 @@ def configurations(out):
             r = res[c]
             hi = c == "none"
             ax.text(W0 + j * CW + CW / 2, y, f(r), ha="center", va="center", fontsize=8.2,
-                    color="#b5651d" if hi else ("#0b4f86" if c == "m6" else "#1b1b1b"),
+                    color="#b5651d" if hi else ("#0b4f86" if c == rec else "#1b1b1b"),
                     fontweight="bold" if k == 0 else "normal")
     yl = yb - 2.35 * RH
     xl = 0.15
@@ -450,7 +467,7 @@ def configurations(out):
 def main():
     out = outdir_from_args(__doc__)
     apply_figure_style(sizes=(9, 8, 7))
-    if _common.variant() == "m6":          # poster set
+    if _common.variant() in ("m6", "ct"):  # poster set
         poster(out)
         configurations(out)
     else:                                   # reference-run versions (archived)

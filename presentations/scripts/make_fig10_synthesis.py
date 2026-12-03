@@ -26,6 +26,7 @@ import pandas as pd
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _common
 from _common import FIGDATA, apply_figure_style, outdir_from_args, panel_letter, save
 
 BS, M6 = FIGDATA / "background_sensitivity", FIGDATA / "m6"
@@ -57,6 +58,45 @@ SCORECARD = [
      "2 Hz outliers; Student-t errors; 111 residual hot spots vs facilities",
      "None drives the result; hot spots 10–70× any facility", "Ruled out"),
 ]
+
+
+def scorecard_ct():
+    """Scorecard text under the continuous-time (CT) error model (default variant)."""
+    sc = [list(r) for r in SCORECARD]
+    sc[0][3] = "Absorbed by the leg-scale / sequential error term: NYC box changes < 2 Gg/yr across all constructions"
+    sc[3][2] = "Altitude steps at matched locations; leg offsets vs a continuous error in flight time"
+    sc[3][3] = ("Altitude is a proxy, not a cause; an error wandering in flight time fits best "
+                "(Δ log L +1,633 over leg offsets)")
+    return [tuple(r) for r in sc]
+
+
+def nyc_rows_ct():
+    """Panel (b) rows with the continuous-time model as the headline (default variant)."""
+    rows = nyc_rows()
+    ct = pd.read_csv(FIGDATA / "ct/prior_sensitivity_ct.csv").drop_duplicates(subset=["group", "test"])
+    v, sd = dict(zip(ct.test, ct.nyc)), dict(zip(ct.test, ct.nyc_sd))
+    out = []
+    i_m6 = [k for k, (lab, _) in enumerate(rows) if lab == "Leg-scale error term (M6 family)"][0]
+    i_pr = [k for k, (lab, _) in enumerate(rows) if lab == "Prior choices under M6"][0]
+    out += rows[:i_m6]
+    out.append(("Leg-scale / sequential error term", None))
+    out.append(("Continuous-time error (recommended)", (v["M3T"], None, sd["M3T"], "m6")))
+    for lab, val in rows[i_m6 + 1:i_pr]:
+        if lab.startswith("Continuous-time"):
+            continue
+        if lab == "M6 (recommended)":
+            out.append(("M6: independent leg offsets", (val[0], None, val[2], "pt")))
+        else:
+            out.append((lab.replace("Time-correlated leg offsets (best fit", "Time-correlated leg offsets (M6-type")
+                        if lab.startswith("Time") else f"{lab} (M6)" if not lab.startswith("Time") else lab, val))
+    out += [
+        ("Prior choices (continuous-time error)", None),
+        ("Prior correlation 5 km / 20 km", (v["all sectors 20 km"], v["all sectors 5 km"], None, "pair")),
+        ("Prior uncertainty ×2, ×4 (α = 4, 16)", (v["α = 16"], v["α = 4"], None, "pair")),
+        ("EDGAR / EPA prior", (v["EPA (GEPA)"], v["EDGAR"], None, "pair")),
+        ("EDGAR / EPA with M3T-matched uncertainty", (v["EPA (GEPA), α = 31.7"], v["EDGAR, α = 36.5"], None, "pair")),
+    ]
+    return out
 
 
 def nyc_rows():
@@ -122,7 +162,8 @@ def scorecard(ax):
     y += 0.045
     ax.plot([0, 1], [y, y], color=INK, lw=1.0)
     y += 0.012
-    for i, (src, sub, test, find, status) in enumerate(SCORECARD):
+    rows_sc = scorecard_ct() if _common.variant() == "ct" else SCORECARD
+    for i, (src, sub, test, find, status) in enumerate(rows_sc):
         a = [src] + textwrap.wrap(sub, 26)
         b = textwrap.wrap(test, 34)
         c = textwrap.wrap(find, 46)
@@ -195,17 +236,25 @@ def main():
     axa = fig.add_axes([0.015, 0.2, 0.5, 0.7])
     axb = fig.add_axes([0.765, 0.2, 0.225, 0.7])
     scorecard(axa)
-    forest(axb, nyc_rows())
+    forest(axb, nyc_rows_ct() if _common.variant() == "ct" else nyc_rows())
     fig.text(0.015, 0.935, "a", fontweight="bold", fontsize=12)
     fig.text(0.03, 0.935, "What was tested, by error source", fontsize=11)
     fig.text(0.545, 0.935, "b", fontweight="bold", fontsize=12)
     fig.text(0.56, 0.935, "What moves the NYC-box total (posterior, M3T prior unless stated)", fontsize=11)
+    msgs_ct = [("Fit", "White noise + an error wandering in flight time + a 40 km mismatch explains the residuals "
+                       "(χ² = 1), better than per-leg offsets. No physical explanation tested removes them."),
+               ("Robust", "With that error model the NYC box is ≈ 89 Gg yr⁻¹ (85 with per-leg offsets), whatever "
+                          "the background construction, outlier handling or per-flight offset."),
+               ("Not determined", "≈ 35 Gg yr⁻¹ depends on treating leg-scale / sequential error as error (≈ 120 "
+                                  "without); the prior's uncertainty and inventory move it further.")]
     msgs = [("Fit", "White noise + per-leg offsets + a 40 km correlated mismatch explains the residuals (χ² = 1). "
                     "No physical explanation tested removes them."),
             ("Robust", "With that error model the NYC box is ≈ 85 Gg yr⁻¹ whatever the background construction, "
                        "outlier handling or per-flight offset."),
             ("Not determined", "≈ 35 Gg yr⁻¹ depends on treating leg-to-leg jumps as error (≈ 120 without); "
                                "the prior's uncertainty and inventory move it further.")]
+    if _common.variant() == "ct":
+        msgs = msgs_ct
     x0 = 0.015
     for i, (k, m) in enumerate(msgs):
         fig.text(x0 + i * 0.33, 0.115, f"{i + 1}. {k}", fontweight="bold", fontsize=10, va="top", color=BLUE)
