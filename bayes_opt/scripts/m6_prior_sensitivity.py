@@ -5,7 +5,8 @@ Fig 8 was made under the reference error model (10 ppb white + 25 ppb at 1.5 km)
 re-solves every row exactly from saved factors with M6's R (white + independent leg
 offsets + 40 km mismatch, σ's of §35.2):
   prior inventory     M3T, EDGAR, EPA                                     (priors_m6.csv)
-  prior correlation   5 km, 20 km (all categories)                        (priors_m6.csv)
+  prior correlation   5 km, 20 km (all categories); 20 km for natural gas only and for
+                      landfill/wastewater/other only (run_prior_correlation_split.sh)  (priors_m6.csv)
   prior scale α       0.1-16, on the core emission prior only (offsets and buffer keep
                       their σ, as in m6_factor_followups.py partition)
   matched prior σ     EDGAR / EPA scaled to M3T's core-total prior σ        (priors_matched_m6.csv)
@@ -62,8 +63,12 @@ def main():
     pm = pd.read_csv(f"{OUT}/priors_m6.csv").set_index("prior")
     for lab, key, grp in [("M3T", "M3T (control)", "Prior inventory"), ("EDGAR", "EDGAR", "Prior inventory"),
                           ("EPA (GEPA)", "EPA (GEPA)", "Prior inventory"),
-                          ("5 km", "M3T, prior corr. 5 km", "Prior correlation length (all categories)"),
-                          ("20 km", "M3T, prior corr. 20 km", "Prior correlation length (all categories)")]:
+                          ("all sectors 5 km", "M3T, prior corr. 5 km", "Prior correlation length"),
+                          ("all sectors 20 km", "M3T, prior corr. 20 km", "Prior correlation length"),
+                          ("natural gas 20 km only", "M3T, natural gas 20 km only",
+                           "Prior correlation length"),
+                          ("landfill, wastewater, other 20 km", "M3T, landfill/wastewater/other 20 km",
+                           "Prior correlation length")]:
         r = pm.loc[key]
         rows.append(dict(group=grp, test=lab, prior_nyc=r["prior:nyc_box:total"], nyc=r["mean:nyc_box:total"],
                          nyc_sd=r["sd:nyc_box:total"], prior_core=r["prior:core:total"], core=r["mean:core:total"],

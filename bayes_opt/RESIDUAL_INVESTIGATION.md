@@ -4123,3 +4123,126 @@ a column boundary-condition model sampled with HALO's weighting function
 (`boundary_condition_pipeline.py`), the column-space check the towers cannot
 provide. (4) If the calibration question resolves, assimilate the towers jointly
 with HALO to break the §36.8 degeneracy.
+
+## 38. Leg-scale error, background construction and prior structure: what controls the NYC box (2026-12-02/03)
+
+All results are exact re-solves from saved factors unless a pipeline run is named.
+Write-ups: `presentations/BACKGROUND_ABLATION.md` (background and broad terms),
+`presentations/M6_ERROR_MODEL.md` (M6 maths and pipeline keys).
+
+### 38.1 Native-resolution checks (2 Hz HALO files)
+
+`scripts/native_resolution_covariates.py`, five flights (9 Aug arrived later).
+- **No outlier effect.** 11–14% of 1 km receptors hold a 2 Hz sample beyond 4
+  robust SD; the smoothed-minus-median gap correlates with the residual at |r| ≤ 0.08.
+- **No within-receptor covariates.** SSE, DEM, SSE−DEM, IWF, mixed-layer height,
+  aircraft altitude and time explain nothing within receptors (multiple R 0.02–0.06).
+- **Aircraft altitude is a proxy.** Its receptor-level correlation with the residual
+  flips sign between days (−0.37 on 26 Jul, +0.37 on 28 Jul, where altitude varies
+  by ~10 m), and there is no XCH₄ step across a 1 km altitude change at matched
+  locations.
+- The large residual pattern traced to the **pre-fitted leg offsets**: on 26 Jul #1
+  legs 0–1 carry +108 / +80 ppb, set by those legs' "insensitive" receptors reading
+  15–18 ppb above their sensitive ones. Across 52 legs, leg residual vs
+  (sensitive − eligible XCH₄) r = 0.80.
+
+### 38.2 Background construction (216 variants)
+
+`scripts/background_sensitivity.py`: selection metric (unweighted, prior-weighted
+core, prior-weighted whole grid), eligible fraction 0.3–1.0, degree 0–2, envelope
+quantile 0.1–0.5, pre-fitted leg offsets on/off. Under M6 the NYC box stays at
+84–86 Gg/yr (two broken quadratic fits aside); under the reference R the same
+choices span 76–146. The M6 leg term makes the totals insensitive to the background.
+Prior-weighted selection (§37 next step 2) changes the eligible set substantially on
+28 Jul (57–65% overlap) but moves the M6 NYC box by 0.3; out-of-core sources are only
+1–4% of each receptor's prior signal. The iterated envelope does not compound (always
+12.5% of a flight); the quadratic should not be used.
+
+### 38.3 Broad additive terms
+
+`scripts/no_broad_terms.py` (plane-only background, same data for evidence):
+
+| terms kept | NYC box | Δ log L vs M6 refit |
+|---|---|---|
+| leg term in R (+ per-flight offset) | 85.3 | 0 |
+| leg term only | 86.0 | −16 |
+| per-flight offset only | 119.5 | −1,409 |
+| none (mismatch L = 20–150 km) | 119–142 | −1,399 to −1,789 |
+
+The per-flight offset is redundant; a leg-scale term is not. About 35 of the ~65
+Gg/yr drop from the M3T prior depends on treating leg-scale level changes as error.
+
+### 38.4 What kind of leg-scale error
+
+- **Time-correlated leg offsets** (`scripts/leg_time_correlation.py`): best τ ≈ 140
+  min, +23 log L, NYC box 84.9. Consecutive-leg steps remain ~17.5 ppb.
+- **Continuous error in flight time** (`scripts/receptor_time_correlation.py`):
+  K = exp(−|tᵢ − tⱼ|/τ) per receptor beats leg-tied offsets by **+1,649 log L**;
+  leg jumps then fit to zero; altitude slopes (per flight or shared) add nothing.
+  Rough, random-walk-like (σ²/τ ≈ const; ~5 ppb per km, ~18 ppb per minute).
+  NYC box 89.2 ± 7.7.
+- **Robustness** (`scripts/time_vs_distance_error.py`): the same kernel in
+  along-track distance fits equally (+5; ℓ = 98 km ≈ 8.7 min of flight); in 2-D
+  distance it fits far worse (−3,029). The error follows the flight sequence, not
+  geography (against fixed-in-space causes such as a missed source or background
+  gradient). Along-leg flux gradients kept vs M2: 0.73–0.74, against 0.79 for the
+  leg model and 0.16–0.70 for the rejected ramps.
+- Instrument drift and along-track transport/representation error cannot be told
+  apart with these data.
+
+### 38.5 Prior correlation: natural gas carries the sensitivity
+
+`scripts/run_prior_correlation_split.sh` (atmos), re-solved under M6:
+
+| prior correlation | Δ log L | NYC box | NYC gas | NYC wastewater |
+|---|---|---|---|---|
+| control (gas 5 km, others independent) | 0 | 84.5 | 51 | 13 |
+| all sectors 20 km | +22.6 | 19.5 | −15 | 14 |
+| natural gas 20 km only | +18.7 | 22.5 | −21 | 21 |
+| landfill/wastewater/other 20 km | +7.3 | 73.8 | 53 | 5 |
+
+A long-range correlated natural-gas prior behaves like another broad additive term
+and trades off against the background (§36.7–36.8). The evidence prefers it, but it
+gives a negative NYC natural-gas total and fails the tower timing test (§38.7), so
+prior correlation lengths should not be chosen by marginal likelihood here.
+
+### 38.6 Sector totals
+
+`figures/m6/sector_totals_by_case.csv`. "Other" never moves (independent-cell prior
+averages out). With M3T the drop sits in natural gas and wastewater; natural gas
+absorbs the uncertain part and goes negative under loose or long-correlation priors.
+With matched prior uncertainty the drop goes to each inventory's most uncertain
+sector (EDGAR: landfill; EPA: natural gas, NYC gas −7 to −24). The robust statement
+is that M3T's NYC wastewater (47 Gg/yr) is too high: 6–30 across every M3T experiment,
+13–16 in EPA and EDGAR. Sector splits are otherwise prior-driven.
+
+### 38.7 Towers for the ablation scenarios
+
+`scripts/run_tower_ablation.sh` (atmos): Mineola afternoon timing r is 0.65 / 0.48
+(flight days / all days) with no leg-scale term (NYC 123), 0.63 / 0.43 for M6 and its
+variants, and 0.14 / 0.00 for the 20 km prior. The towers cannot separate 85 from 123
+but reject the 20 km solution.
+
+### 38.8 Pipeline options added
+
+`[observations] leg_offset_stddev`, `leg_drift_stddev`, `leg_drift_time_min` (leg terms
+in R) and `[background] domain_sensitivity_weighting = uniform | prior`; with
+`mdm_correlation_length_km = 40`, `use_leg_offsets = false` and `[offset] n_groups =
+0`, M6 and simplified M6 run in the pipeline. M6 via config reproduces 84.47 ± 8.25.
+A continuous-time kernel is not yet a pipeline option.
+
+### 38.9 Verdict
+
+1. The leg-scale (or flight-sequential) error term is required by the data and is what
+   makes the NYC box insensitive to background choices; whether it is instrument drift
+   or along-track transport error is not resolved.
+2. With it, the NYC box is ≈ 85–89 Gg/yr under the M3T prior at α = 1; without it ≈ 120.
+   The towers cannot choose between them.
+3. The remaining large sensitivity is the prior structure for natural gas, not the
+   background or the error model.
+
+**Next steps.** (1) Add the continuous-time kernel as a pipeline option. (2) Constrain
+the natural-gas prior physically (non-negativity or a log-normal state) before
+revisiting correlation length. (3) Instrument housekeeping (temperatures) would
+separate drift from transport in §38.4. (4) The calibration and boundary-condition
+checks of §37 still stand.

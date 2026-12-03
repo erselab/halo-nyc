@@ -66,6 +66,8 @@ Only Figs 2, 5 and 6 (maps) need cartopy and shapely. Only Fig 7 needs h5py.
 | `make_fig8_prior_sensitivity.py` | `fig8_prior_sensitivity`, `nyc_box_sensitivity.csv` | `bayes_opt/figures/{inventory_comparison,prior_correlation,exclude_legs}/` CSVs (§33–34); `--variant m6`: every row under M6 from `m6/prior_sensitivity_m6.csv` (`scripts/m6_prior_sensitivity.py`) |
 | `make_fig9_tower_evaluation.py` | `fig9_tower_evaluation` | `bayes_opt/figures/tower_evaluation/{hourly,scores_background_variants}.csv`, `m6/partition_m6.csv`, `exclude_legs/aggregate_information_inv_m3t_6flight.csv` (§37; NYC towers Jul–Aug 2023) |
 | `make_fig10_synthesis.py` | `fig10_synthesis` | `bayes_opt/figures/m6/{priors,partition,robust,offset_sigma}_m6.csv`, `background_sensitivity/{variants,nyc_box_by_error_model,no_broad_terms,leg_time_correlation}.csv` (scorecard by error source; NYC box under each modelling assumption) |
+| `make_fig_prior_maps.py` | `fig_prior_emission_maps` | `bayes_opt/runs/inv_{edgar,epa,m3t}_6flight/fields.nc` (priors as used); `m6/priors_m6.csv` |
+| `make_table_prior_inventories.py` | `table_prior_inventories`, `prior_inventory_table.csv` | `bayes_opt/figures/m6/prior_inventory_totals_th.csv` (prior NYC-box and core sector totals, t/h and Gg/yr) |
 | `make_table1.py` | `table1_tests_summary[_v2]`, `table1_tests_highlights[_v2]` (v2 rows through §35) | `presentations/tests_summary[_v2].csv`, `tests_highlights[_v2].csv` |
 
 `_common.py` holds the shared items: paths, flight colours and labels, the style settings (font-size ladder, 300-dpi tight save, embedded TrueType fonts) and the basemap helper.

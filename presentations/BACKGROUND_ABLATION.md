@@ -234,6 +234,26 @@ All σ's were refitted at each τ, and τ was also fitted directly (`scripts/leg
 - The NYC box does not move (84.9 against 86.0). The exponential kernel still allows sizeable jumps between consecutive legs: at τ = 140 min, legs 20 minutes apart are correlated at about 0.87, so their offsets can still differ by about 16 ppb. The fitted offsets differ between consecutive legs by 17.5 ppb rms, the same as in the independent model.
 - So correlating the leg offsets in time does not recover the roughly 35 Gg yr⁻¹ that depends on the leg term. The data want leg-to-leg jumps of that size whichever way they are parameterised.
 
+### 5.1 A continuous error in flight time
+
+Leg-tied offsets were then compared with an error term that has no notion of legs: an exponential kernel in flight time for every pair of receptors on a flight (`scripts/receptor_time_correlation.py`, `scripts/time_vs_distance_error.py`).
+
+$$
+K_{ij} = \exp\left( -\frac{\lvert t_i - t_j \rvert}{\tau} \right)
+$$
+
+| error term (+ white noise + 40 km mismatch) | Δ log L vs leg offsets | NYC box (Gg/yr) | along-leg flux gradient kept vs M2 |
+|---|---|---|---|
+| independent leg offsets | 0 | 86.0 ± 8.3 | 0.79 |
+| time kernel, τ = 8.7 min | +1,649 | 89.2 ± 7.7 | 0.74 |
+| same kernel in along-track distance, ℓ = 98 km | +1,654 | 89.7 ± 7.7 | 0.73 |
+| same kernel in 2-D distance | −1,380 | 119.2 ± 8.9 | 0.34 |
+
+- The continuous kernel fits far better than leg-tied offsets. Once it is included, leg jumps and altitude-dependent terms add nothing.
+- It cannot be told apart from the same kernel in along-track distance. It is far better than a kernel in 2-D distance, so the error follows the flight sequence rather than geography.
+- It keeps about as much along-leg flux gradient as the leg model.
+- The NYC box barely changes, so the roughly 35 Gg yr⁻¹ attributed to leg-scale error is unaffected by how that error is parameterised.
+
 ## 6. Interpretation
 
 1. **Under M6 the background construction is irrelevant to the totals.**
