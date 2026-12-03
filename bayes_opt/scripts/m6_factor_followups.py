@@ -50,7 +50,9 @@ SHOW = ["nyc_box:total", "nyc_box:natural_gas", "nyc_box:wastewater", "core:tota
 T_TO_UMOL_S = 1e12 / 16.04 / 3.15576e7
 PRIOR_BUNDLES = {"M3T (control)": CONTROL, "EDGAR": "runs/inv_edgar_6flight", "EPA (GEPA)": "runs/inv_epa_6flight",
                  "M3T, prior corr. 5 km": "runs/m3t_corr5km_6flight",
-                 "M3T, prior corr. 20 km": "runs/m3t_corr20km_6flight"}
+                 "M3T, prior corr. 20 km": "runs/m3t_corr20km_6flight",
+                 "M3T, natural gas 20 km only": "runs/m3t_corr_ng20_6flight",
+                 "M3T, landfill/wastewater/other 20 km": "runs/m3t_corr_rest20_6flight"}
 BLOBS = ["20230726_2#32", "20230728_1#59", "20230728_1#48", "20230728_1#46", "20230805#97"]
 SIGMA_Q_T = 2000.0
 

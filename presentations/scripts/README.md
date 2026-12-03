@@ -63,7 +63,7 @@ Only Figs 2, 5 and 6 (maps) need cartopy and shapely. Only Fig 7 needs h5py.
 | `make_fig5_water_exclusion.py` | `fig5_water_exclusion` | receptor CSV; Natural Earth; constants from §28.4, §32.3 |
 | `make_fig6_point_sources.py` | `fig6_point_sources` | `bayes_opt/figures/emissions_point_source_audit_landfill.csv`; receptor CSV; Natural Earth; constants from §9, §16, §21 |
 | `make_fig7_prior_inventory_spread.py` | `fig7_prior_inventory_spread`, `prior_inventory_totals_core.csv` | `nyc_ch4_emissions.h5`; M3T prior totals from bundle `tune_0.03ppm_5km` (constant) |
-| `make_fig8_prior_sensitivity.py` | `fig8_prior_sensitivity`, `nyc_box_sensitivity.csv` | `bayes_opt/figures/{inventory_comparison,prior_correlation,exclude_legs}/` CSVs (§33–34) |
+| `make_fig8_prior_sensitivity.py` | `fig8_prior_sensitivity`, `nyc_box_sensitivity.csv` | `bayes_opt/figures/{inventory_comparison,prior_correlation,exclude_legs}/` CSVs (§33–34); `--variant m6`: every row under M6 from `m6/prior_sensitivity_m6.csv` (`scripts/m6_prior_sensitivity.py`) |
 | `make_fig9_tower_evaluation.py` | `fig9_tower_evaluation` | `bayes_opt/figures/tower_evaluation/{hourly,scores_background_variants}.csv`, `m6/partition_m6.csv`, `exclude_legs/aggregate_information_inv_m3t_6flight.csv` (§37; NYC towers Jul–Aug 2023) |
 | `make_fig10_synthesis.py` | `fig10_synthesis` | `bayes_opt/figures/m6/{priors,partition,robust,offset_sigma}_m6.csv`, `background_sensitivity/{variants,nyc_box_by_error_model,no_broad_terms,leg_time_correlation}.csv` (scorecard by error source; NYC box under each modelling assumption) |
 | `make_table1.py` | `table1_tests_summary[_v2]`, `table1_tests_highlights[_v2]` (v2 rows through §35) | `presentations/tests_summary[_v2].csv`, `tests_highlights[_v2].csv` |
