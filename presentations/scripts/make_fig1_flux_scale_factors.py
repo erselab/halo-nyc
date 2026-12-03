@@ -2,9 +2,11 @@
 
 Inputs: reference variant -- none read from disk; values transcribed from
 bayes_opt/RESIDUAL_INVESTIGATION.md (section numbers next to each constant).
---variant m6 -- joint scale factors and panel (b) from
-bayes_opt/figures/m6/scale_factors_m6.csv (reference R, M6, M6 with water-affected
-footprints excluded; §35.2). Single-flight ranges stay those of the reference R (§19).
+--variant m6 (default) -- (a) joint scale factors under the best-fitting error model, a
+continuous error in flight time (bayes_opt/figures/m6/scale_factors_time.csv,
+bayes_opt/scripts/time_error_sectors.py; §38.4); (b) the reference error model, M6
+(scale_factors_m6.csv) and the continuous-time model. Single-flight ranges stay those of
+the reference R (§19).
 Output: fig1_flux_scale_factors[_reference].png/.pdf
 """
 import matplotlib.pyplot as plt
@@ -38,9 +40,12 @@ def m6_inputs():
     import pandas as pd
     t = pd.read_csv(_common.M6DATA / "scale_factors_m6.csv")
     v = {k: dict(zip(g.category, g.scale)) for k, g in t.groupby("config")}
-    cfg = {"Reference error model (1.5 km)": v["reference"], "M6 error model": v["M6"],
-           "M6, water-affected excluded": v["M6, water > 20% excluded"]}
-    return v["M6"], cfg
+    tt = pd.read_csv(_common.M6DATA / "scale_factors_time.csv")
+    tt = tt[(tt.region == "core") & (tt.config == "continuous-time error")]
+    ct = dict(zip(tt.category, tt.scale))
+    cfg = {"Reference error model (1.5 km)": v["reference"], "M6 (leg offsets + 40 km)": v["M6"],
+           "Continuous-time error (best fit)": ct}
+    return ct, cfg
 
 
 def main():
@@ -66,10 +71,10 @@ def main():
     a.set_yticks(y)
     a.set_yticklabels([LAB[c] for c in CATS])
     a.set_xlabel("Posterior / prior emission (scale factor)")
-    a.set_title("Joint fit (M6 error model) lowers wastewater,\nnatural gas and landfill" if m6 else
+    a.set_title("Best-fitting error model: wastewater −52%,\nnatural gas and landfill −12%" if m6 else
                 "Joint fit lowers wastewater and natural gas;\nflights disagree in direction on landfill",
                 loc="left", fontsize=8)
-    a.plot([], [], "o", color=foc, label="Six-flight joint inversion" + (" (M6)" if m6 else ""))
+    a.plot([], [], "o", color=foc, label="Six-flight joint inversion" + (" (continuous-time error)" if m6 else ""))
     a.plot([], [], color="#9a9a9a", lw=5,
            label="Range of single-flight inversions" + (" (reference R)" if m6 else ""))
     a.plot([], [], "|", color=COL["20230809"], ms=10, mew=1.5, label="9 Aug alone (weak sensitivity)")
@@ -79,7 +84,7 @@ def main():
     for k, (name, v) in enumerate(CFG.items()):
         b.plot([v[c] for c in CATS], y + (k - 1) * 0.22, mk[k], color=cc[k], ms=5, ls="none", label=name)
     b.set_xlabel("Posterior / prior emission (scale factor)")
-    b.set_title("The M6 error model lowers landfill; excluding\nwater-affected footprints changes little under M6"
+    b.set_title("The sector split is the same under M6 and\nthe best-fitting continuous-time error model"
                 if m6 else "Excluding water-affected footprints moves every\nadjusted sector toward the prior",
                 loc="left", fontsize=8)
     for ax in (a, b):
