@@ -84,6 +84,82 @@ $$
 - The short-range (1.5 km) term fits to zero when the 40 km term is present, so M6 drops it.
 - $\alpha$ is held at 1 because freeing it runs away: M5 and M7 in Table 2 reach $\alpha \approx 9$ and 16.
 
+### Other error models used for comparison
+
+All of these share the same building blocks. Each applies within a flight only; there are no correlations between flights.
+
+- **I:** the identity, for independent white noise.
+- **B:** the receptor-to-leg incidence matrix, so σ_L² B Bᵀ is one shared offset per leg.
+- **C_L:** the spherical correlation above, with range L (1.5 km or 40 km).
+- **T:** the per-leg ramp matrix. Column k is the receptor's position along leg k, scaled from −1 to 1, so σ_r² T Tᵀ is one linear trend per leg.
+- **K_t:** an exponential correlation in flight time.
+
+Reference run (M0):
+
+$$
+\mathbf R_{\mathrm{M0}} = s^2 \mathbf I + \sigma_a^2 \mathbf C_{1.5}
+$$
+
+Table 2 alternatives:
+
+$$
+\mathbf R_{\mathrm{M1}} = s^2 \mathbf I + \sigma_D^2 \mathbf C_{40}
+$$
+
+$$
+\mathbf R_{\mathrm{M2}} = s^2 \mathbf I + \sigma_a^2 \mathbf C_{1.5} + \sigma_L^2 \mathbf B \mathbf B^{\mathsf T}
+$$
+
+$$
+\mathbf R_{\mathrm{M3}} = \mathbf R_{\mathrm{M2}} + \sigma_r^2 \mathbf T \mathbf T^{\mathsf T}
+$$
+
+$$
+\mathbf R_{\mathrm{M4}} = s^2 \mathbf I + \sigma_L^2 \mathbf B \mathbf B^{\mathsf T} + \sigma_r^2 \mathbf T \mathbf T^{\mathsf T} + \sigma_D^2 \mathbf C_{40}
+$$
+
+M5 and M7 are M4 and M6 with the prior covariance also scaled, with α fitted:
+
+$$
+\mathbf S_a \rightarrow \alpha \mathbf S_a
+$$
+
+No leg-scale term (background ablation; no per-flight offset either):
+
+$$
+\mathbf R = s^2 \mathbf I + \sigma_D^2 \mathbf C_{40}
+$$
+
+Time-correlated leg offsets, where t_k is the mean time of leg k:
+
+$$
+\mathbf R = s^2 \mathbf I + \mathbf B \boldsymbol{\Sigma}_{\ell} \mathbf B^{\mathsf T} + \sigma_D^2 \mathbf C_{40}, \qquad \Sigma_{\ell, km} = \sigma_J^2 \delta_{km} + \sigma_T^2 \exp\left( -\frac{\lvert t_k - t_m \rvert}{\tau} \right)
+$$
+
+Continuous error in flight time (no leg offsets), where t_i is the time of receptor i:
+
+$$
+\mathbf R = s^2 \mathbf I + \sigma_t^2 \mathbf K_t + \sigma_D^2 \mathbf C_{40}, \qquad K_{t, ij} = \exp\left( -\frac{\lvert t_i - t_j \rvert}{\tau} \right)
+$$
+
+Fitted values (ppb; all σ's by maximum likelihood except the reference run, which uses its configured values):
+
+| model | white s | 1.5 km σ_a | leg σ_L (or jump σ_J) | ramp σ_r | 40 km σ_D | other | NYC box (Gg/yr) |
+|---|---|---|---|---|---|---|---|
+| M0, reference run (configured) | 10 | 25 | — | — | — | — | 85.0 |
+| M0, σ's fitted | 4.1 | 22.9 | — | — | — | — | 78.4 |
+| M1 | 4.3 | — | — | — | 28.8 | — | 83.7 |
+| M2 | 4.4 | 19.2 | 14.7 | — | — | — | 78.6 |
+| M3 | 5.2 | 12.4 | 14.8 | 28.6 | — | — | 122.7 |
+| M4 | 4.8 | — | 13.8 | 22.1 | 22.7 | — | 90.6 |
+| **M6** | **4.5** | — | **13.2** | — | **25.7** | — | **84.5** |
+| M7 | 4.4 | — | 13.3 | — | 25.7 | α = 16.2 | 4.0 |
+| no leg-scale term | 6.3 | — | — | — | 28.3 | — | 122.9 |
+| time-correlated legs | 4.5 | — | 6.9 | — | 25.7 | drift σ_T 31, τ 140 min | 84.9 |
+| continuous-time error | 2.5 | — | — | — | 13.8 | σ_t 38, τ 8.7 min | 89.2 |
+
+The last three use the plane-only background and no per-flight offset (`BACKGROUND_ABLATION.md`); the others use the control's background and per-flight offset. M5 is M4 with α = 8.6 (NYC box 35.9).
+
 ## 4. Solution (linear Gaussian, observation space)
 
 $$
