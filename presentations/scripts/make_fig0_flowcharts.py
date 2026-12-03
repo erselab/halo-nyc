@@ -47,11 +47,11 @@ HEADING = "HALO–NYC CH$_4$ flux inversion"
 # M6 versions (--variant m6): leg offsets and a 40 km mismatch in R (§35.2); the pre-fitted
 # leg offsets and the per-flight offset are redundant once the leg term is in R (ablation)
 TOP_ROW_M6 = [TOP_ROW[0],
-              ("① Fit background", "per-flight clean-air plane\n(optional: pre-fitted leg\noffsets, smoothed in time)",
+              ("① Fit background", "per-flight clean-air plane\n+ pre-fitted leg offsets\n(redundant with ③; optional)",
                "fix", {}),
               TOP_ROW[2],
               ("④ Bayesian inversion", "solves jointly for\n• emission scale factors\n   (4 sectors, every grid cell)\n"
-               "• buffer emissions outside core\n• (optional) one offset per flight", "sol", dict(bold=True, left=True)),
+               "• buffer emissions outside core\n• one offset per flight\n   (redundant with ③; optional)", "sol", dict(bold=True, left=True)),
               TOP_ROW[4]]
 BOTTOM_ROW_M6 = [("③ Observation error R", "4.5 ppb measurement\n+ one offset per survey leg\n   (52 legs, 13–25 ppb)\n"
                   "+ 26 ppb mismatch\n   (correlated over 40 km)", "obs"),
@@ -351,6 +351,11 @@ def config_results():
         bst = t.loc[t.loglik.idxmax()]
         res["time"] = dict(nyc=bst.nyc, sd=bst.nyc_sd, fit=f"{bst.loglik - base:+,.0f} †".replace("-", "−"))
         sig["time"] = bst
+    rc = BS / "receptor_time_correlation.csv"
+    if rc.exists():                       # continuous-in-time error (§38.4), same data as the † cases
+        r = pd.read_csv(rc).set_index("case").loc["time only, τ fitted"]
+        res["cont"] = dict(nyc=r.nyc, sd=r.nyc_sd, fit=f"{r.loglik - base:+,.0f} †".replace("-", "−"))
+        sig["cont"] = pd.Series(dict(meas_ppb=r.meas, mdm_ppb=r.b, time_ppb=r.time, tau_min=r.tau_min))
     return res, sig
 
 
@@ -361,6 +366,8 @@ def configurations(out):
     cols = [("ref", "Reference\nrun"), ("m6", "M6\n(recommended)"), ("simple", "M6, simplified")]
     if "time" in res:
         cols.append(("time", "M6 simplified,\ntime-correlated legs"))
+    if "cont" in res:
+        cols.append(("cont", "M6 simplified,\ncontinuous-time error"))
     cols.append(("none", "No leg-scale\nterms"))
     p = lambda c, k: sig[c][k] if c in sig else np.nan                       # noqa: E731
     leg_txt = {"ref": None, "m6": ("R", f"{p('m6', 'leg_ppb'):.0f} ppb, independent"),
@@ -369,6 +376,8 @@ def configurations(out):
         t = sig["time"]
         leg_txt["time"] = ("R", f"{t.drift_ppb:.0f} ppb drift, τ {t.tau_min:.0f} min"
                                 + (f"\n+ {t.jump_ppb:.0f} ppb jumps" if t.jump_ppb > 0.5 else ""))
+    if "cont" in res:
+        leg_txt["cont"] = ("R", f"continuous in time:\n{sig['cont'].time_ppb:.0f} ppb, τ {sig['cont'].tau_min:.0f} min")
     rows_ = [
         ("Lower-envelope plane", "background b", {c: ("fix", "per flight") for c, _ in cols}),
         ("Pre-fitted leg offsets", "background b",
@@ -377,7 +386,7 @@ def configurations(out):
         ("Per-flight offset c$_f$", "state x", {c: ("sol", "σ 20 ppb") if c in ("ref", "m6") else None for c, _ in cols}),
         ("White measurement noise", "R",
          {c: ("obs", "10 ppb" if c == "ref" else f"{p(c, 'meas_ppb'):.1f} ppb") for c, _ in cols}),
-        ("Per-leg offsets (52 legs)", "R", {c: (("obs", leg_txt[c][1]) if leg_txt.get(c) else None) for c, _ in cols}),
+        ("Leg-scale / sequential error", "R", {c: (("obs", leg_txt[c][1]) if leg_txt.get(c) else None) for c, _ in cols}),
         ("Correlated mismatch", "R",
          {c: ("obs", "25 ppb, 1.5 km" if c == "ref" else f"{p(c, 'mdm_ppb'):.0f} ppb, 40 km") for c, _ in cols}),
     ]

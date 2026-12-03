@@ -9,6 +9,7 @@ Inputs (bayes_opt/figures/):
   background_sensitivity/nyc_box_by_error_model.csv    reference-R NYC box per background variant
   background_sensitivity/no_broad_terms.csv            broad additive terms removed
   background_sensitivity/leg_time_correlation.csv      time-correlated leg offsets (optional)
+  background_sensitivity/receptor_time_correlation.csv continuous-in-time error (optional)
 Panels:
   (a) scorecard: error sources (background; retrieval: path length, met x absorption,
       calibration; transport; prior; noise), what tested them, the finding, status.
@@ -93,8 +94,13 @@ def nyc_rows():
     if tc.exists():
         t = pd.read_csv(tc)
         b = t.loc[t.loglik.idxmax()]
-        rows.append((f"Time-correlated leg offsets (best fit, Δ log L +{b.loglik - t.loglik.iloc[0]:.0f})",
+        rows.append((f"Time-correlated leg offsets (best fit, Δ log L {b.loglik - nb.loc["M6, plane-only b (refit)", "loglik"]:+,.0f})",
                      (b.nyc, None, b.nyc_sd, "pt")))
+    rc = BS / "receptor_time_correlation.csv"
+    if rc.exists():                       # continuous-in-time error (§38.4), the best-fitting model
+        r = pd.read_csv(rc).set_index("case").loc["time only, τ fitted"]
+        dl = r.loglik - nb.loc["M6, plane-only b (refit)", "loglik"]
+        rows.append((f"Continuous-time error (best fit, Δ log L {dl:+,.0f})", (r.nyc, None, r.nyc_sd, "pt")))
     rows += [
         ("Prior choices under M6", None),
         ("Prior correlation 5 km / 20 km", (pm.loc["M3T, prior corr. 20 km", "mean:nyc_box:total"],
