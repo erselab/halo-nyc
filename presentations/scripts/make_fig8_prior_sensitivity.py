@@ -10,7 +10,7 @@ Inputs (bayes_opt/figures/):
   m6/prior_sensitivity_m6.csv (bayes_opt/scripts/m6_prior_sensitivity.py): inventories,
   prior correlation length, prior scale α = 0.1-16 (core emissions) and EDGAR/EPA with M3T-matched prior σ;
   panel a's core totals too. The bad-leg rows are left out: M6 flags no biased legs.
-Outputs: fig8_prior_sensitivity[_m6].png/.pdf, nyc_box_sensitivity[_m6].csv
+Outputs: fig8_prior_sensitivity[_reference].png/.pdf, nyc_box_sensitivity[_reference].csv
 """
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -91,7 +91,7 @@ def nyc_box_table():
 def main():
     out = outdir_from_args(__doc__)
     T = nyc_box_table()
-    csvname = "nyc_box_sensitivity" + ("_m6" if _common.variant() == "m6" else "") + ".csv"
+    csvname = "nyc_box_sensitivity" + ("_reference" if _common.variant() == "reference" else "") + ".csv"
     T.round(2).to_csv(out / csvname, index=False)
     apply_figure_style(sizes=(13, 11.5, 10.5))
     tot = pd.read_csv(FIGDATA / "inventory_comparison/totals.csv")

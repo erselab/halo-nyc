@@ -3,7 +3,7 @@
 Input:  bayes_opt/figures/footprint_land_water_fractions.csv (column post_resid)
         Natural Earth 1:10m layers (downloaded by cartopy on first use).
         --variant m6: M6 posterior residuals (bayes_opt/figures/m6/receptors_m6.csv).
-Output: fig2_residual_maps[_m6].png/.pdf
+Output: fig2_residual_maps[_reference].png/.pdf
 """
 import warnings
 

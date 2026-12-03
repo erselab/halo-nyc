@@ -45,7 +45,7 @@ def status_class(s):
 
 
 def summary_table(out, csv, name, widths, wrap_test, wrap_sec=None):
-    T = pd.read_csv(PRES / csv, keep_default_na=False, dtype=str)   # keep the status "null" as text
+    T = pd.read_csv(PRES / "archive" / csv, keep_default_na=False, dtype=str)   # keep the status "null" as text
     T["cls"] = T.status.map(status_class)
     T.loc[T.section == "20", "cls"] = "Real / partial"               # "9 Aug explained; 5 Aug open"
     W = widths
@@ -89,7 +89,7 @@ def summary_table(out, csv, name, widths, wrap_test, wrap_sec=None):
 
 
 def highlights_table(out, csv, name, chip_height=False):
-    H = pd.read_csv(PRES / csv, keep_default_na=False)
+    H = pd.read_csv(PRES / "archive" / csv, keep_default_na=False)
     FSh, FSb, FSc, FSt = 40, 32, 30, 48           # header, body, chip, title (pt, printed size)
     WIDTH = 24.0
     cols = [0.4, 8.6, 19.3]                       # inches: test, key result, verdict
