@@ -44,6 +44,7 @@ The map figures (2, 5, 6 and the prior maps) need cartopy and shapely.
 | `make_fig1_flux_scale_factors.py` | `fig1_flux_scale_factors` | `m6/scale_factors_m6.csv`; single-flight ranges from §19 |
 | `make_fig2_residual_maps.py` | `fig2_residual_maps` | `m6/receptors_m6.csv`; Natural Earth |
 | `make_fig3_background_leg_offsets.py` | `fig3_background_leg_offsets` | `m6/receptors_m6.csv` (fixed + jointly fitted leg offsets); constants from §28.3, §23 |
+| `make_fig_sigma_fit.py` | `fig_sigma_fit` | `m6/sigma_likelihood_profiles.csv` (`bayes_opt/scripts/sigma_likelihood_profiles.py`) |
 | `make_fig8_prior_sensitivity.py` | `fig8_prior_sensitivity`, `nyc_box_sensitivity.csv` | `m6/prior_sensitivity_m6.csv` (`bayes_opt/scripts/m6_prior_sensitivity.py`) |
 | `make_fig9_tower_evaluation.py` | `fig9_tower_evaluation` | `bayes_opt/figures/tower_evaluation/{hourly,scores_background_variants}.csv`, `m6/partition_m6.csv`, `exclude_legs/aggregate_information_inv_m3t_6flight.csv` (§37; NYC towers Jul–Aug 2023) |
 | `make_fig10_synthesis.py` | `fig10_synthesis` | `m6/{priors,partition,robust,offset_sigma}_m6.csv`, `background_sensitivity/{variants,nyc_box_by_error_model,no_broad_terms,leg_time_correlation}.csv` |

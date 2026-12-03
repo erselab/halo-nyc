@@ -29,6 +29,11 @@ Posterior residual (observed minus modelled enhancement) at every receptor under
 ### Why M6 — table2_error_models
 Marginal-likelihood comparison of observation-error models (`ERROR_MODEL_COMPARISON.md`). M6 gains 7,440 log-likelihood units over the original error model, leaves no biased legs, and keeps 80% of along-leg flux gradients. Per-leg ramps fit better but absorb flux gradients; freeing the prior scale gives unphysical totals.
 
+### How the error σ's are chosen — fig_sigma_fit (optional)
+Each σ in R is chosen by maximising the marginal likelihood of the data, log p(d | σ) = −½ dᵀG⁻¹d − ½ log det G + const, with G = H Sₐ Hᵀ + R(σ). Each panel varies one M6 σ with the other two held at their fitted values (exact re-solves from saved factors; `bayes_opt/scripts/sigma_likelihood_profiles.py`). It shows the change in the data-fit term (blue, rises with σ), the complexity penalty (orange, falls with σ) and their sum (black), which peaks at the fitted value, where reduced χ² = 1.00.
+- **White noise (4.5 ppb) and the 40 km mismatch (25.7 ppb)** are sharply determined: halving or doubling either costs thousands of log-likelihood units.
+- **The leg-offset σ (13.2 ppb)** is only weakly pinned: anything from about 7 to 28 ppb is within 15 units of the best fit. That is consistent with §38, where the size of the leg-scale term trades off against the per-flight offset and the pre-fitted leg offsets.
+
 ### Prior sensitivity — fig8_prior_sensitivity
 (a) Core-domain prior and posterior ±1σ for the M3T, EDGAR and EPA priors under M6. The posterior follows the prior: 545 ± 17, 425 ± 4 and 408 ± 4 Gg yr⁻¹. (b) NYC-box posterior under each prior test, all under M6:
 - inventory (M3T 84, EDGAR 73, EPA 64)
