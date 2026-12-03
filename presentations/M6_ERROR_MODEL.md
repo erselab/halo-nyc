@@ -27,7 +27,7 @@ The state $\mathbf x$ has three parts:
 | part | what it is | prior mean | prior covariance ($\mathbf S_a$, block-diagonal) |
 |---|---|---|---|
 | $s_k$, $k \in$ {natural gas, landfill, wastewater, other} | one multiplicative scale factor per category per core cell (119,316 cells each) | 1 | natural gas: σ = 1 (100%) with a spherical 5 km correlation  the other three: σ = 1, independent per cell |
-| $c_f$ | one additive background offset per flight (6) | 0 | σ = 0.02 ppm, independent |
+| $c_f$ | one additive XCH₄ offset per flight (6), in ppm | 0 | σ = 0.02 ppm (20 ppb), independent |
 | $\mathbf u$ | buffer super-cell fluxes (2,721) | buffer prior | diagonal |
 
 The forward operator $\mathbf H$ has matching blocks:
@@ -41,6 +41,89 @@ $$
   where $\mathbf J$ is the STILT/HRRR Jacobian (footprints, ppm per µmol m⁻² s⁻¹) and $\mathbf E_k$ is the prior flux density of category $k$.
 - **Per-flight offsets:** an indicator of which flight each receptor belongs to.
 - **Buffer:** the footprint aggregated to buffer super-cells.
+
+### The prior error covariance
+
+The state is the four sector scale-factor fields on the core cells, the buffer super-cell fluxes and the per-flight offsets. Its prior mean:
+
+$$
+\mathbf x = \left[ \mathbf s_{\mathrm{gas}}, \mathbf s_{\mathrm{lf}}, \mathbf s_{\mathrm{ww}}, \mathbf s_{\mathrm{oth}}, \mathbf u, \mathbf c \right], \qquad \mathbf x_a = \left[ \mathbf 1, \mathbf 1, \mathbf 1, \mathbf 1, \bar{\mathbf u}, \mathbf 0 \right]
+$$
+
+The blocks have different units, each matched by its block of H so that every block of H Sₐ Hᵀ is in ppm², like R:
+
+| state block | units of x | units of its Sₐ block | H block |
+|---|---|---|---|
+| sector scale factors s | dimensionless (prior 1) | dimensionless (σ = 1) | Jacobian × prior flux: ppm per unit scale factor |
+| buffer fluxes u | µmol m⁻² s⁻¹ | (µmol m⁻² s⁻¹)² | Jacobian aggregated to super-cells: ppm per µmol m⁻² s⁻¹ |
+| per-flight offsets c | ppm XCH₄ | ppm² | flight incidence (0/1, dimensionless) |
+
+The prior covariance is block-diagonal, so there are no prior correlations between sectors, between the core and the buffer, or with the offsets (`halo_oe.decomposition.category_covariance`, `halo_oe.buffer`, `adapters.covariance_builders.build_spatial_covariance`):
+
+$$
+\mathbf S_a = \mathrm{blockdiag} \left( \mathbf S_{\mathrm{gas}}, \mathbf S_{\mathrm{lf}}, \mathbf S_{\mathrm{ww}}, \mathbf S_{\mathrm{oth}}, \mathbf S_u, \mathbf S_c \right)
+$$
+
+**Natural gas: spatially correlated.** The scale factors on core cells i and j covary by a spherical correlation in great-circle distance, with range 5 km (the same kernel as the 40 km mismatch in R):
+
+$$
+\left( \mathbf S_{\mathrm{gas}} \right)_{ij} = \sigma_s^2 \rho_{5}(d_{ij}), \qquad \rho_L(d) = 1 - \tfrac32 \frac{d}{L} + \tfrac12 \left(\frac{d}{L}\right)^3 \quad (d < L), \qquad \rho_L(d) = 0 \quad (d \ge L)
+$$
+
+**Landfill, wastewater, other: independent cells.** These sources are treated as point-like, with known locations and uncertain magnitudes:
+
+$$
+\mathbf S_{\mathrm{lf}} = \mathbf S_{\mathrm{ww}} = \mathbf S_{\mathrm{oth}} = \sigma_s^2 \mathbf I
+$$
+
+Here σ_s = 1, i.e. 100% per cell (`[category_uncertainty] default = 1.0`; `[category_spatial] natural_gas = 5`, `default = 0`), over 119,316 core cells per sector.
+
+**Buffer: one flux per 10 × 10-cell super-cell outside the core, independent.** The prior mean is the area-weighted inventory flux of the super-cell, with σ 100% of it and a floor so empty super-cells still have a finite prior (`[buffer] stddev = 1.0`):
+
+$$
+\left( \mathbf S_u \right)_{jj} = \left[ 1.0 \times \max \left( \lvert \bar u_j \rvert, \; 10^{-3} \max_m \lvert \bar u_m \rvert \right) \right]^2
+$$
+
+**Per-flight offsets: independent,** with σ_c = 0.02 ppm, i.e. 20 ppb of XCH₄ (`[offset] stddev`). This block is not an emission parameter. Each c_f is an additive XCH₄ shift applied to every receptor on flight f: its column of H is a 0/1 flight incidence (`IncidenceOperator`), so c_f is in ppm and its block of Sₐ in ppm². It adds σ_c² F Fᵀ (F the receptor-to-flight incidence matrix) to G, exactly like a term in R, which is why it is interchangeable with the leg term.
+
+$$
+\mathbf S_c = \sigma_c^2 \mathbf I
+$$
+
+**What this means for fluxes and totals.** The flux of sector k is its prior field times the scale factors, and a regional total sums cell flux times area (aggregation weights a, in Gg yr⁻¹ per µmol m⁻² s⁻¹):
+
+$$
+\mathbf f_k = \mathrm{diag}(\mathbf E_k) \mathbf s_k, \qquad \mathrm{var}(T_k) = \mathbf a^{\mathsf T} \mathrm{diag}(\mathbf E_k) \mathbf S_k \mathrm{diag}(\mathbf E_k) \mathbf a
+$$
+
+For the independent-cell sectors this reduces to a sum of squares, so a total's relative prior uncertainty shrinks as its emissions spread over more cells:
+
+$$
+\mathrm{var}(T_k) = \sigma_s^2 \sum_j \left( a_j E_{kj} \right)^2
+$$
+
+That is why "other", spread thinly over the whole domain, has almost no prior freedom. The 5 km correlation gives natural gas the largest aggregate freedom relative to its size. Resulting prior totals (Gg yr⁻¹, mean ± 1σ):
+
+| sector | core domain | NYC box |
+|---|---|---|
+| natural gas | 182 ± 9 | 77 ± 8 |
+| landfill | 118 ± 15 | 18 ± 4 |
+| wastewater | 74 ± 13 | 47 ± 12 |
+| other | 245 ± 1 | 7 ± 0.1 |
+| total | 619 ± 22 | 149 ± 15 |
+
+**Variants tested** (`BACKGROUND_ABLATION.md`, RESIDUAL_INVESTIGATION.md §33–38), each an exact re-solve except the correlation-length runs, which needed new pipeline runs because they change H Sₐ Hᵀ:
+
+- **Prior scale α on the core emission blocks** (α = 0.1–16; offsets and buffer unchanged):
+
+$$
+\mathbf S_{\mathrm{gas}}, \mathbf S_{\mathrm{lf}}, \mathbf S_{\mathrm{ww}}, \mathbf S_{\mathrm{oth}} \rightarrow \alpha \mathbf S_{\mathrm{gas}}, \ldots
+$$
+
+- **Correlation length:** all sectors at 5 km or 20 km; natural gas alone at 20 km; landfill, wastewater and other at 20 km with natural gas at 5 km.
+- **EDGAR and EPA priors with α matched to M3T's core-total prior σ** (α = 36.5 and 31.7).
+
+The prior is Gaussian in the scale factors, so negative fluxes are allowed. At the control settings about 8 Gg yr⁻¹ of negative flux falls inside the NYC box; with loose or long-correlation priors it is much more (RESIDUAL_INVESTIGATION.md §38; a log-normal state is the planned fix).
 
 ## 3. The M6 error covariance
 

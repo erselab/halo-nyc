@@ -40,7 +40,7 @@ Native sub-categories are mapped to groups by **case-insensitive keyword match; 
 - Each group *k* has its own per-cell scale-factor field with prior mean **1** and relative σ from `[category_uncertainty]`. **Reference run: `default = 1.0`** (§27; template = 0.5).
 - The spatial structure comes from `[category_spatial]` (`decomposition.category_covariance`):
   - **0 km → diagonal** (point sources at known locations: landfill, wastewater, other)
-  - **> 0 → spatially correlated** via `build_spatial_covariance`. **Reference: natural_gas = 5 km, combustion = 5 km** (§27; template = 1 km). The template describes the kernel as a compact-support spherical model; this was not verified in `goe-inversion`.
+  - **> 0 → spatially correlated** via `build_spatial_covariance`. **Reference: natural_gas = 5 km, combustion = 5 km** (§27; template = 1 km). The kernel is a compact-support spherical model in great-circle distance (verified in `goe-inversion/adapters/covariance_builders.py`, `build_spatial_covariance`); the full specification is in `M6_ERROR_MODEL.md` §2.
 - S_a is **block-diagonal across categories**: there is no prior cross-correlation between sectors in the same cell. A consequence, noted in §11, is that a cell whose density is split across N categories gets roughly 1/N the absolute-flux prior variance of the same density concentrated in one category.
 - `[prior] scalar_stddev` / `correlation_length_km` (0.5 / 5 km in the template) apply **only** to the non-decomposed total-scalar mode and to `category_scalars`. They do not apply to `category_fields`.
 
