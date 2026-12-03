@@ -6,7 +6,7 @@ Inputs: (a), (b) bayes_opt/figures/footprint_land_water_fractions.csv
         --variant m6: residuals are the M6 posterior residuals and (d) is re-solved under M6
         with and without >20% water footprints (bayes_opt/figures/m6/{receptors,
         water_exclusion}_m6.csv); (c) stays the reference §28.4 values.
-Output: fig5_water_exclusion[_m6].png/.pdf
+Output: fig5_water_exclusion[_reference].png/.pdf
 """
 import warnings
 

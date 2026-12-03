@@ -5,7 +5,7 @@ bayes_opt/RESIDUAL_INVESTIGATION.md (section numbers next to each constant).
 --variant m6 -- joint scale factors and panel (b) from
 bayes_opt/figures/m6/scale_factors_m6.csv (reference R, M6, M6 with water-affected
 footprints excluded; §35.2). Single-flight ranges stay those of the reference R (§19).
-Output: fig1_flux_scale_factors[_m6].png/.pdf
+Output: fig1_flux_scale_factors[_reference].png/.pdf
 """
 import matplotlib.pyplot as plt
 import numpy as np

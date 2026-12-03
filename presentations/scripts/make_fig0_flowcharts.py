@@ -441,11 +441,14 @@ def configurations(out):
 def main():
     out = outdir_from_args(__doc__)
     apply_figure_style(sizes=(9, 8, 7))
-    streamlined(out)
-    poster(out)
-    if _common.variant() == "reference":
-        detailed(out, "v3")          # v1, v2 (reference run, §32-34) are in presentations/archive/
+    if _common.variant() == "m6":          # poster set
+        poster(out)
         configurations(out)
+    else:                                   # reference-run versions (archived)
+        streamlined(out)
+        poster(out)
+        for v in ("v1", "v2", "v3"):
+            detailed(out, v)
 
 
 if __name__ == "__main__":

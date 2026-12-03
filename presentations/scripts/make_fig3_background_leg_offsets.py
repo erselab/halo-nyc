@@ -6,7 +6,7 @@ Inputs: (a) bayes_opt/figures/footprint_land_water_fractions.csv (column bg_offs
         --variant m6: panel (a) shows the fixed background leg offsets plus the M6 jointly
         fitted leg offsets (bayes_opt/figures/m6/receptors_m6.csv); panels (b), (c) are the
         reference-run analyses (§28.3, §23) in both variants.
-Output: fig3_background_leg_offsets[_m6].png/.pdf
+Output: fig3_background_leg_offsets[_reference].png/.pdf
 """
 import matplotlib.pyplot as plt
 import numpy as np

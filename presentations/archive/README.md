@@ -1,14 +1,18 @@
 # Archived presentation figures
 
-Superseded on 2026-12-03, when the poster set moved to the M6 error model (`../FIGURE_CAPTIONS.md`, "Poster set"). They are kept for reference; their captions are in the "Earlier figure set" section of `../FIGURE_CAPTIONS.md`.
+Moved here on 2026-12-03, when `presentations/` became the poster set under the M6 error model (`../FIGURE_CAPTIONS.md`, "Poster set"). Captions for the earlier figures are in the "Earlier figure set" section of `../FIGURE_CAPTIONS.md`.
 
-| files | superseded by | why |
+| files | replaced by / status | why |
 |---|---|---|
-| `fig0_inversion_flowchart`, `fig0_inversion_flowchart_poster` | the `_m6` versions | reference-run R and background |
-| `fig0_inversion_flowchart_detailed`, `_detailed_v2` | `fig0_inversion_flowchart_detailed_v3` | settings as of §32 and §33–34 |
-| `fig1_flux_scale_factors`, `fig2_residual_maps`, `fig3_background_leg_offsets`, `fig5_water_exclusion` | the `_m6` versions | reference error model |
-| `fig8_prior_sensitivity`, `nyc_box_sensitivity.csv` | `fig8_prior_sensitivity_m6`, `nyc_box_sensitivity_m6.csv` | reference error model; every row is now under M6 |
-| `fig7_prior_inventory_spread`, `prior_inventory_totals_core.csv`, `scripts/make_fig7_prior_inventory_spread.py` | `fig_prior_emission_maps`, `table_prior_inventories` | native inventory files and a different city box; the new ones use the priors as the inversion uses them |
+| `fig0_inversion_flowchart_reference`, `fig0_inversion_flowchart_poster_reference` | `../fig0_inversion_flowchart_poster` | reference-run R and background |
+| `fig0_inversion_flowchart_detailed_reference`, `fig0_inversion_flowchart_detailed_v2_reference`, `fig0_inversion_flowchart_detailed_v3` | not in the poster set | multi-column flowcharts (§32, §33–34, M6) |
+| `fig0_inversion_flowchart_m6` | `../fig0_inversion_flowchart_poster` | slide-size M6 flow |
+| `fig1_flux_scale_factors_reference`, `fig2_residual_maps_reference`, `fig3_background_leg_offsets_reference` | the poster versions in `../` | reference error model |
+| `fig8_prior_sensitivity_reference`, `nyc_box_sensitivity_reference.csv` | `../fig8_prior_sensitivity`, `../nyc_box_sensitivity.csv` | reference error model; every row is now under M6 |
+| `fig5_water_exclusion_reference`, `fig5_water_exclusion_m6` | supporting, not in the poster set | water-affected footprints (§32) |
+| `fig4_transport_sensitivity`, `fig6_point_sources` | supporting, not in the poster set | transport tests and point sources (§9–§30) |
+| `fig7_prior_inventory_spread`, `prior_inventory_totals_core.csv`, `scripts/make_fig7_prior_inventory_spread.py` | `../fig_prior_emission_maps`, `../table_prior_inventories` | native inventory files and a different city box |
 | `table1_tests_summary`, `table1_tests_highlights`, `tests_summary.csv`, `tests_highlights.csv`, `TESTS_TABLE.md`, `TESTS_HIGHLIGHTS.md` | the `_v2` versions | tests through §32 only |
+| `table1_tests_summary_v2`, `table1_tests_highlights_v2`, `tests_summary_v2.csv`, `tests_highlights_v2.csv`, `TESTS_TABLE_v2.md`, `TESTS_HIGHLIGHTS_v2.md` | covered by `../fig10_synthesis` (scorecard) | tests through §35 |
 
-The reference-model figures can still be regenerated: their scripts draw them by default (without `--variant m6`) into `presentations/scripts/output/`. To re-run the archived Fig 7 script, copy it back to `presentations/scripts/` (it imports `_common.py` from there).
+Regenerating: the scripts in `../scripts/` still draw the reference versions with `--variant reference` (suffix `_reference`) and the supporting figures individually (see `../scripts/README.md`). To re-run the Fig 7 script, copy it back to `../scripts/` (it imports `_common.py` from there).
