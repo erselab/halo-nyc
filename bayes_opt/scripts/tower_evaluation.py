@@ -95,10 +95,86 @@ def background(obs, hours, n_boot=1000, window=240, seed=0):
 
 
 # ------------------------------------------------------------------ scenarios (flux maps)
+EXTRA = ["M3T + M6 simplified", "M3T, no leg-scale terms", "M3T + M6, time-correlated legs",
+         "M3T + M6, prior corr. 20 km"]
+
+
+def _posterior_density(S, V):
+    """Gridded total flux density x_a + W V for each column of V (one pass over W)."""
+    W = S.F["arrays"]["W"]
+    xa = np.asarray(S.F["arrays"]["xa"])
+    X = np.zeros((xa.size, V.shape[1]))
+    for r0 in range(0, xa.size, 4000):
+        X[r0:r0 + 4000] = np.asarray(W[r0:r0 + 4000]) @ V
+    X += xa[:, None]
+    lay = S.F["layout"]; offs, s0 = {}, 0
+    for blk in lay["blocks"]:
+        offs[blk["name"]] = (s0, blk["size"]); s0 += blk["size"]
+    return [sum(X[offs[c][0]:offs[c][0] + offs[c][1], k] * S.view.group_prior[c] for c in lay["gridded_blocks"])
+            for k in range(V.shape[1])]
+
+
+def extra_scenario_maps():
+    """Posterior maps for the ablation alternatives (BACKGROUND_ABLATION.md) and the 20 km prior.
+
+    M3T + M6 simplified        plane-only background, no per-flight offset, leg term in R
+    M3T, no leg-scale terms    plane-only background, no per-flight offset, no leg term (40 km)
+    M3T + M6, time-correlated  as simplified, leg offsets correlated in time (best fit)
+    M3T + M6, prior corr. 20 km  the all-20 km prior bundle under M6
+    σ's are the maximum-likelihood values saved by no_broad_terms.py / leg_time_correlation.py.
+    """
+    from scipy.linalg import block_diag, cho_factor, cho_solve
+    from background_sensitivity import build_background, CTRL, SENS
+    from halo_oe.obs_error import leg_covariance
+    maps = {}
+    S = FactorSolver(M.CONTROL); v = S.view; r = v.receptors
+    core, other = M.emission_split(S)
+    fl = v.flight[S.used]
+    no_cf = other - v.cfg.get_float("offset", "stddev") ** 2 * (fl[:, None] == fl[None, :])
+    ids, t = v.legs(M.FLIGHT_DATA_DIR)
+    z = np.load(SENS); sens = {k: z[k] for k in z.files}
+    b, *_ = build_background(v, sens, r["receptor_lat"], r["receptor_lon"], r["receptor_obs"], ids, t,
+                             **{**CTRL, "legs": False})
+    d = (r["receptor_obs"] - b - r["prior_modeled"])[S.used]
+    C40 = S.mdm_correlation(40.0); eye = np.eye(S.n)
+    iu, tu = ids[S.used], t[S.used]
+
+    def legs_R(jump, drift=0.0, tau_min=60.0):
+        return block_diag(*[leg_covariance(iu[fl == f], tu[fl == f], jump, drift, 60 * tau_min).toarray()
+                            for f in np.unique(fl)])
+    nb = pd.read_csv(f"{OUT}/../background_sensitivity/no_broad_terms.csv").set_index("case")
+    lt = pd.read_csv(f"{OUT}/../background_sensitivity/leg_time_correlation.csv")
+    q, a0, bt = nb.loc["only leg term kept (c_f = 0)"], nb.loc["all off, L = 40 km"], lt.loc[lt.loglik.idxmax()]
+    Rs = {"M3T + M6 simplified": (q.meas_ppb ** 2 * eye + legs_R(q.leg_ppb) + q.mdm_ppb ** 2 * C40) * 1e-6,
+          "M3T, no leg-scale terms": (a0.meas_ppb ** 2 * eye + a0.mdm_ppb ** 2 * C40) * 1e-6,
+          "M3T + M6, time-correlated legs": (bt.meas_ppb ** 2 * eye + legs_R(bt.jump_ppb, bt.drift_ppb, bt.tau_min)
+                                             + bt.mdm_ppb ** 2 * C40) * 1e-6}
+    V = np.column_stack([cho_solve(cho_factor(core + no_cf + R, lower=True, check_finite=False), d, check_finite=False)
+                         for R in Rs.values()])
+    for k, dens in zip(Rs, _posterior_density(S, V)):
+        maps[k] = dens
+    print("  maps: " + ", ".join(Rs), flush=True)
+    S2 = FactorSolver("runs/m3t_corr20km_6flight")
+    meas, leg, bb = M.m6_params()
+    ids2, _ = S2.view.legs(M.FLIGHT_DATA_DIR)
+    key = (S2.view.flight * 1000 + ids2)[S2.used]
+    B = (key[:, None] == np.unique(key)[None, :]).astype(float)
+    R6 = meas ** 2 * np.eye(S2.n) + leg ** 2 * (B @ B.T) + bb ** 2 * S2.mdm_correlation(40.0)
+    V2 = cho_solve(cho_factor(S2.HSH + R6, lower=True, check_finite=False), S2.d, check_finite=False)[:, None]
+    maps["M3T + M6, prior corr. 20 km"] = _posterior_density(S2, V2)[0]
+    print("  maps: M3T + M6, prior corr. 20 km", flush=True)
+    return maps
+
+
 def scenario_maps():
     if os.path.exists(SCEN):
         z = np.load(SCEN, allow_pickle=False)
-        return {k: z[k] for k in z.files if k not in ("lat", "lon", "active")}, z["lat"], z["lon"], z["active"]
+        maps = {k: z[k] for k in z.files if k not in ("lat", "lon", "active")}
+        lat, lon, active = z["lat"], z["lon"], z["active"]
+        if not all(k in maps for k in EXTRA):              # add the ablation scenarios once
+            maps.update(extra_scenario_maps())
+            np.savez(SCEN, lat=lat, lon=lon, active=active, **maps)
+        return maps, lat, lon, active
     meas, leg, b = M.m6_params()
     plan = [("M3T", M.CONTROL, [("M3T reference run", None), ("M3T + M6", 1.0), ("M3T + M6, α=4", 4.0),
                                 ("M3T + M6, α=16", 16.0)]),
