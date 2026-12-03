@@ -1,19 +1,16 @@
 test_group,test,nyc_box_prior_GgYr,nyc_box_posterior_GgYr,nyc_box_posterior_sd_GgYr
-Prior inventory,M3T (reference run),149.07,84.97,7.85
-Prior inventory,EDGAR,73.56,72.98,
-Prior inventory,EPA (GEPA),65.87,64.41,
-Prior correlation length (all categories),5 km,149.07,82.02,
-Prior correlation length (all categories),20 km,149.07,39.7,
-Excluding persistent bad legs,drop |z| > 5 (8 legs),149.07,99.14,8.52
-Excluding persistent bad legs,drop |z| > 3 (14 legs),149.07,100.08,
-Model–data mismatch re-tuned to χ² = 1,all legs,149.07,78.76,7.2
-Model–data mismatch re-tuned to χ² = 1,drop |z| > 5,149.07,84.89,6.72
-"Prior-covariance scale α (best-fit R, all legs)",α = 0.1,149.07,131.13,4.04
-"Prior-covariance scale α (best-fit R, all legs)",α = 0.25,149.07,116.82,5.61
-"Prior-covariance scale α (best-fit R, all legs)",α = 0.5,149.07,102.94,6.97
-"Prior-covariance scale α (best-fit R, all legs)",α = 0.75,149.07,93.65,7.84
-"Prior-covariance scale α (best-fit R, all legs)",α = 1,149.07,86.51,8.5
-"Prior-covariance scale α (best-fit R, all legs)",α = 1.5,149.07,75.64,9.49
-"Observation-error model (§35.2, α = 1)","current form, 1.5 km (ML σ)",149.07,78.45,7.2
-"Observation-error model (§35.2, α = 1)",40 km mismatch,149.07,83.67,8.38
-"Observation-error model (§35.2, α = 1)",M6: leg offsets + 40 km (recommended),149.07,84.47,8.25
+Prior inventory,M3T,149.07,84.47,8.25
+Prior inventory,EDGAR,73.56,72.65,1.72
+Prior inventory,EPA (GEPA),65.87,64.18,2.11
+Prior correlation length,5 km,149.07,82.31,8.39
+Prior correlation length,20 km,149.07,19.54,13.89
+Prior σ matched to M3T,"EDGAR, α = 36.5",73.56,53.77,8.72
+Prior σ matched to M3T,"EPA (GEPA), α = 31.7",65.87,31.87,9.67
+Prior scale α (core),α = 0.1,149.07,129.57,3.97
+Prior scale α (core),α = 0.25,149.07,114.83,5.47
+Prior scale α (core),α = 0.5,149.07,100.83,6.78
+Prior scale α (core),α = 0.75,149.07,91.55,7.62
+Prior scale α (core),α = 1,149.07,84.47,8.25
+Prior scale α (core),α = 1.5,149.07,73.78,9.2
+Prior scale α (core),α = 4,149.07,45.22,11.75
+Prior scale α (core),α = 16,149.07,5.14,15.81
