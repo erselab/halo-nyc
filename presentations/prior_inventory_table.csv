@@ -1,0 +1,13 @@
+row,EPA (GEPA),EDGAR,M3T
+Spatial resolution,0.1° × 0.1°,0.1° × 0.1°,0.01° × 0.01° (~1 km)
+Temporal resolution,monthly; annual used,monthly; annual used,annual
+Total,7.5  (66),8.4  (74),17.0  (149)
+Natural gas,2.9  (26),0.7  (6),8.8  (77)
+Landfill,1.9  (17),3.9  (34),2.0  (18)
+Wastewater,1.5  (13),1.8  (16),5.3  (47)
+Other,1.2  (10),2.0  (18),0.8  (7)
+Total,46.8  (410),48.6  (426),70.6  (618)
+Natural gas,13.5  (119),4.8  (42),20.8  (182)
+Landfill,14.6  (128),27.7  (243),13.5  (118)
+Wastewater,3.5  (30),7.2  (64),8.4  (74)
+Other,15.2  (133),8.9  (78),27.9  (245)

@@ -33,13 +33,13 @@ def nyc_box_table_m6():
     # M6 flags no biased legs, so the reference run's leg-exclusion test does not apply
     # (its values stay in the CSV)
     t = t[~t.group.str.startswith("Excluding")]
-    order = ["Prior inventory", "Prior correlation length (all categories)",
+    order = ["Prior inventory", "Prior correlation length",
              "Matched prior uncertainty (core-total σ as M3T)", "Excluding the reference run's bad legs",
              "Prior-covariance scale α (core emissions)"]
     t["g"] = t.group.map({g: i for i, g in enumerate(order)})
     t = t.sort_values("g", kind="stable")
     t["group"] = t.group.map({"Prior inventory": "Prior inventory",
-                              "Prior correlation length (all categories)": "Prior correlation length",
+                              "Prior correlation length": "Prior correlation length",
                               "Matched prior uncertainty (core-total σ as M3T)": "Prior σ matched to M3T",
                               "Excluding the reference run's bad legs": "Reference run's bad legs dropped",
                               "Prior-covariance scale α (core emissions)": "Prior scale α (core)"})
@@ -157,9 +157,9 @@ def main():
             label="M3T prior, M6 (control)" if _common.variant() == "m6" else "reference run")
     ax.plot([], [], "o", mfc="white", mec=PRI, mew=1.8, ms=9, label="prior (EDGAR, EPA rows)")
     if _common.variant() == "m6":
-        fig.text(0.07, 0.015, "All rows under the M6 error model (white noise + per-leg offsets + 40 km mismatch); "
+        fig.text(0.07, 0.0, "All rows under the M6 error model (white noise + per-leg offsets + 40 km mismatch); "
                  "exact re-solves from the control's saved factors. M6 flags no biased legs, "
-                 "so the leg-exclusion test is not shown.", fontsize=9.5, color="0.4")
+                 "so the leg-exclusion test is not shown.\nControl prior correlation: natural gas 5 km, other sectors independent.", fontsize=9.5, color="0.4")
     ax.legend(loc="upper left", frameon=False, bbox_to_anchor=(0.0, 1.0))
     panel_letter(ax, "b")
     save(fig, out, "fig8_prior_sensitivity")
