@@ -41,7 +41,7 @@ The map figures (2, 5, 6 and the prior maps) need cartopy and shapely.
 | `make_fig0_flowcharts.py` | `fig0_inversion_flowchart_poster` (true size 36 × 12.7 in), `fig0_inversion_configurations` (where each term lives in each configuration) | settings from `halo_oe` (see `INVERSION_METHODS.md`); the matrix reads `bayes_opt/figures/{m6,background_sensitivity,exclude_legs}/` CSVs |
 | `make_fig_prior_maps.py` | `fig_prior_emission_maps` | `bayes_opt/runs/inv_{edgar,epa,m3t}_6flight/fields.nc` (priors as used); `m6/priors_m6.csv` |
 | `make_table_prior_inventories.py` | `table_prior_inventories`, `prior_inventory_table.csv` | `bayes_opt/figures/m6/prior_inventory_totals_th.csv` |
-| `make_fig1_flux_scale_factors.py` | `fig1_flux_scale_factors` | `m6/scale_factors_m6.csv`; single-flight ranges from §19 |
+| `make_fig1_flux_scale_factors.py` | `fig1_flux_scale_factors` | `m6/scale_factors_time.csv` (best-fitting continuous-time model; `bayes_opt/scripts/time_error_sectors.py`), `m6/scale_factors_m6.csv`; single-flight ranges from §19 |
 | `make_fig2_residual_maps.py` | `fig2_residual_maps` | `m6/receptors_m6.csv`; Natural Earth |
 | `make_fig3_background_leg_offsets.py` | `fig3_background_leg_offsets` | `m6/receptors_m6.csv` (fixed + jointly fitted leg offsets); constants from §28.3, §23 |
 | `make_fig_sigma_fit.py` | `fig_sigma_fit` | `m6/sigma_likelihood_profiles.csv` (`bayes_opt/scripts/sigma_likelihood_profiles.py`) |
