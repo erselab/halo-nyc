@@ -13,7 +13,9 @@ The default output folder is `presentations/scripts/output/` (add `presentations
 
 ## Error-model variant
 
-Every result-dependent figure shows the **M6** observation-error model by default (`../M6_ERROR_MODEL.md`; `bayes_opt/RESIDUAL_INVESTIGATION.md` §35–38): measurement noise + jointly solved per-leg offsets + 40 km along-track mismatch, from `bayes_opt/figures/m6/` (refresh with `cd bayes_opt && python scripts/export_m6_results.py` and `python scripts/m6_prior_sensitivity.py`). Outputs carry no suffix.
+Every result-dependent figure shows the **best-fitting error model** by default (variant `ct`; `bayes_opt/RESIDUAL_INVESTIGATION.md` §38.4): a continuous error in flight time (white noise + exponential-in-time term + 40 km mismatch; plane-only background, no per-flight offset), from `bayes_opt/figures/ct/`. Refresh with `cd bayes_opt && sbatch scripts/run_ct_exports.sh` (runs `export_ct_results.py` and the tower scoring) and `python scripts/time_error_sectors.py`. Outputs carry no suffix.
+
+`--variant m6` redraws them for M6 (white noise + per-leg offsets + 40 km mismatch; `bayes_opt/figures/m6/`, from `export_m6_results.py` and `m6_prior_sensitivity.py`); outputs get an `_m6` suffix, and the committed copies are in `../archive/m6/`.
 
 `--variant reference` redraws Figs 0–3, 5 and 8 for the original reference run (10 ppb noise + 25 ppb mismatch at 1.5 km). Those outputs get a `_reference` suffix, and `make_all.py --variant reference` runs only those scripts. The committed reference copies are in `../archive/`.
 

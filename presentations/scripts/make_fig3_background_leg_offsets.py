@@ -53,7 +53,12 @@ def main():
     a.set_xlabel("Survey leg (time order)")
     a.set_ylabel("Fitted leg background offset (ppm)")
     a.legend(frameon=False, fontsize=6.5, loc="upper right", ncol=1, handlelength=1.2)
-    if _common.variant() == "m6":
+    if _common.variant() == "ct":
+        allo = np.concatenate([g.off.values for g in legs.values()])
+        a.set_ylabel("Leg mean of the fitted\nsequential error (ppm)")
+        a.set_title(f"Fitted continuous-time error, leg means:\n{allo.min():+.2f} to {allo.max():+.2f} ppm".replace("-", "−"),
+                    loc="left", fontsize=8)
+    elif _common.variant() == "m6":
         allo = np.concatenate([g.off.values for g in legs.values()])
         a.set_title(f"Leg offsets, fixed + jointly fitted (M6):\n{allo.min():+.2f} to {allo.max():+.2f} ppm",
                     loc="left", fontsize=8)

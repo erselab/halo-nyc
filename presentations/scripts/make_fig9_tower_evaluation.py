@@ -25,6 +25,7 @@ import pandas as pd
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _common
 from _common import FIGDATA, apply_figure_style, outdir_from_args, panel_letter, save
 
 TE = FIGDATA / "tower_evaluation"
@@ -42,7 +43,33 @@ CORR_LAB = {"M3T prior": "M3T prior", "M3T reference run": "M3T posterior (refer
             "EPA + M6, matched core σ": "EPA (M6), M3T-matched σ"}
 
 
+def ct_setup():
+    """Scenario keys, labels and NYC-box values for the continuous-time (CT) error model."""
+    global TS, CORR_SCEN, CORR_LAB
+    TS = [("M3T prior", BLUE, "--", "M3T prior"), ("M3T + CT", BLUE, "-", "M3T posterior"),
+          ("EDGAR + CT", ORANGE, "-", "EDGAR posterior"), ("EPA + CT", GREEN, "-", "EPA posterior")]
+    CORR_SCEN = ["M3T prior", "M3T, no leg-scale terms", "M3T + CT", "M3T + CT, α=4", "M3T + CT, α=16",
+                 "M3T + CT, prior corr. 20 km", "EDGAR + CT", "EDGAR + CT, matched core σ", "EPA + CT",
+                 "EPA + CT, matched core σ"]
+    CORR_LAB = {"M3T prior": "M3T prior", "M3T, no leg-scale terms": "M3T, no leg-scale error term",
+                "M3T + CT": "M3T posterior", "M3T + CT, α=4": "M3T, prior σ ×2", "M3T + CT, α=16": "M3T, prior σ ×4",
+                "M3T + CT, prior corr. 20 km": "M3T, prior corr. 20 km", "EDGAR + CT": "EDGAR posterior",
+                "EDGAR + CT, matched core σ": "EDGAR, M3T-matched σ", "EPA + CT": "EPA posterior",
+                "EPA + CT, matched core σ": "EPA, M3T-matched σ"}
+    t = pd.read_csv(_common.CTDATA / "prior_sensitivity_ct.csv").drop_duplicates(subset=["group", "test"])
+    v = dict(zip(t.test, t.nyc))
+    a = pd.read_csv(FIGDATA / "exclude_legs/aggregate_information_inv_m3t_6flight.csv").set_index("quantity")
+    nb = pd.read_csv(FIGDATA / "background_sensitivity/no_broad_terms.csv").set_index("case")
+    return {"M3T prior": a.loc["nyc_box:total", "prior"], "M3T, no leg-scale terms": nb.loc["all off, L = 40 km", "nyc"],
+            "M3T + CT": v["M3T"], "M3T + CT, α=4": v["α = 4"], "M3T + CT, α=16": v["α = 16"],
+            "M3T + CT, prior corr. 20 km": v["all sectors 20 km"], "EDGAR + CT": v["EDGAR"],
+            "EDGAR + CT, matched core σ": v["EDGAR, α = 36.5"], "EPA + CT": v["EPA (GEPA)"],
+            "EPA + CT, matched core σ": v["EPA (GEPA), α = 31.7"]}
+
+
 def nyc_box_values():
+    if _common.variant() == "ct":
+        return ct_setup()
     p = pd.read_csv(FIGDATA / "m6/partition_m6.csv")
     g = {(r.prior.split()[0], round(r.alpha, 1)): r.nyc_box for r in p.itertuples()}
     a = pd.read_csv(FIGDATA / "exclude_legs/aggregate_information_inv_m3t_6flight.csv").set_index("quantity")
@@ -141,7 +168,9 @@ def main():
     lo, hi = sim.loc[CORR_SCEN].min(), sim.loc[CORR_SCEN].max()
     axd.fill_between([-0.5, 2.5], lo, hi, color=BLUE, alpha=0.12, lw=0, label=f"simulated, all scenarios ({lo:.0f}–{hi:.0f})")
     axd.axhline(sim.loc["M3T prior"], color=BLUE, lw=1.0, ls="--", label=f"simulated, M3T prior ({sim.loc['M3T prior']:.0f})")
-    axd.axhline(sim.loc["M3T + M6"], color=BLUE, lw=1.3, label=f"simulated, M3T posterior, M6 ({sim.loc['M3T + M6']:.0f})")
+    post = "M3T + CT" if _common.variant() == "ct" else "M3T + M6"
+    axd.axhline(sim.loc[post], color=BLUE, lw=1.3,
+                label=f"simulated, M3T posterior{'' if _common.variant() == 'ct' else ', M6'} ({sim.loc[post]:.0f})")
     axd.plot(range(3), obs, "o", color=INK, ms=7, label="measured", zorder=5)
     for xi, o in enumerate(obs):
         axd.text(xi + 0.12, o, f"{o:.0f}", va="center", fontsize=7)

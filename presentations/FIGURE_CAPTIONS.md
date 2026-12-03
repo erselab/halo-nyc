@@ -6,7 +6,70 @@ All figures were drawn from data and from numbers already recorded in `halo-nyc`
 
 Flight colours are the same in every figure.
 
-## Poster set (M6 error model; 2026-12-03)
+## Poster set (best-fitting error model; 2026-12-03)
+
+All results use the **best-fitting observation-error model**: a continuous error in flight time. The background is a lower-envelope plane per flight, there is no per-flight offset, and R = 2.5 ppb white noise + 38 ppb error wandering in flight time (exponential, τ ≈ 9 min) + 14 ppb mismatch correlated over 40 km. It fits the data better than the leg-offset model M6 (+1,633 log-likelihood units on the same data; `M6_ERROR_MODEL.md` §3; RESIDUAL_INVESTIGATION.md §38.4). Results are exact re-solves from the control inversion's saved factors (`bayes_opt/scripts/export_ct_results.py`): M3T prior, six flights, 8,078 receptors. The NYC box is 40.4–41.1 °N, 74.3–73.5 °W and the core domain 39.9–42.1 °N, 76.9–72.5 °W. **Headline: NYC-box CH₄ emissions 89.2 ± 7.7 Gg yr⁻¹** (M3T prior 149; 84.5 ± 8.2 with M6). The M6 versions of these figures are in `archive/m6/`.
+
+### Method — fig0_inversion_flowchart_poster (optional: fig0_inversion_configurations)
+The inversion in five steps. **Orange: fitted first, then held fixed.** (1) The background is a lower-envelope plane per flight, fitted to the 50% of receptors least sensitive to the core domain. (2) Enhancements z = XCH₄ − background. **Blue: solved jointly.** (4) Per-cell emission scale factors for four sectors and buffer emissions outside the core. **Light blue: error covariance, σ's fitted by likelihood.** (3) R = 2.5 ppb measurement noise + 38 ppb error wandering in flight time (τ ≈ 9 min) + 14 ppb mismatch correlated over 40 km.
+`fig0_inversion_configurations` shows where each term lives (fixed background, state vector, R, or absent) for the reference run, M6, simplified M6, time-correlated legs, the continuous-time error (recommended) and no leg-scale terms, with each configuration's NYC box and fit.
+
+### Priors — fig_prior_emission_maps and table_prior_inventories
+Total CH₄ flux of the three priors as the inversion uses them, regridded to its grid and time-invariant: EDGAR (2022), EPA gridded (2020) and M3T (Pitt et al., 2024). One colour scale, 0–0.2 µmol m⁻² s⁻¹. Blue: inversion core domain; dashed: NYC box. The table gives each prior's NYC-box and core totals by sector in t h⁻¹ (Gg yr⁻¹ in brackets). NYC box: EPA 7.5 (66), EDGAR 8.4 (74), M3T 17.0 (149).
+
+### Fluxes — fig1_flux_scale_factors
+(a) Posterior/prior scale factors by sector for the six-flight joint inversion: natural gas 0.88, landfill 0.88, wastewater 0.48, other 1.00, core total 0.88 (core 619 → 545 ± 17 Gg yr⁻¹; NYC box 89.2 ± 7.7). Grey bars: range of single-flight inversions (reference error model, §19); green ticks: 9 Aug alone. (b) The same scale factors under the reference error model, M6, and the continuous-time model. M6 and the continuous-time model agree within 0.04 in every sector, so the sector split does not depend on how the leg-scale error is modelled. "Other" cannot move because its independent per-cell prior errors average out over ~119,000 cells.
+
+### Residuals — fig2_residual_maps
+Posterior residual at every receptor. Because the background is plane-only, the total misfit z − Hx̂ (40 ppb rms) still contains the fitted sequential error (36 ppb rms, mean ≈ +30 ppb), which plays the role of a background correction. The map shows what remains after removing that error's mean on each leg (21 ppb rms; 22 ppb for M6 after its leg offsets), so the two models' maps are comparable. Removing the full fitted sequential error leaves only 6 ppb rms: the model attributes nearly all residual structure to error that follows the flight sequence.
+
+### Sequential error — fig3_background_leg_offsets
+(a) Leg means of the fitted continuous-time error, −0.01 to +0.09 ppm, the part of the error model that does the work leg offsets did in M6. They are largest on the first leg of 26 Jul #1 (+0.09 ppm) and on legs 2–4 of 28 Jul #2 (+0.06 ppm). (b), (c) Reference-run analyses of what correlates with the leg offsets (§28.3) and of outlier screening (§23).
+
+### How the error σ's are chosen — fig_sigma_fit (optional)
+Each parameter of R is chosen by maximising the marginal likelihood, log p(d | θ) = −½ dᵀG⁻¹d − ½ log det G + const, with G = H Sₐ Hᵀ + R(θ) (`M6_ERROR_MODEL.md` §3). Each panel varies one parameter with the others at their fitted values. It shows the data-fit term (blue), the complexity penalty (orange) and their sum (black), which peaks at the fitted value, where χ² = 1.00: white noise 2.5 ppb, sequential error 38.4 ppb, 40 km mismatch 13.8 ppb, correlation time 8.7 min. All four are well determined; moving any of them to the ends of the plotted range costs hundreds to thousands of log-likelihood units.
+
+### Why this error model — table2_error_models
+Marginal-likelihood comparison of the leg-offset error models (`ERROR_MODEL_COMPARISON.md`). M6 is the best of those: +7,440 log-likelihood units over the original error model, no biased legs, 80% of along-leg flux gradients kept. The continuous-time model goes beyond the table: on the same data it fits 1,633 units better than M6, keeps 74% of along-leg flux gradients (73% for the same kernel in along-track distance), and gives the same sector split (Fig. 1b; `BACKGROUND_ABLATION.md` §5.1).
+
+### Prior sensitivity — fig8_prior_sensitivity
+(a) Core-domain prior and posterior ±1σ for the M3T, EDGAR and EPA priors: 544 ± 16, 424 ± 4 and 409 ± 4 Gg yr⁻¹. The posterior follows the prior. (b) NYC-box posterior under each prior test:
+- inventory (M3T 89, EDGAR 73, EPA 65)
+- prior correlation length (all sectors 5 km: 88; all sectors 20 km: 48; natural gas 20 km only: 50; landfill, wastewater and other 20 km: 81)
+- EDGAR and EPA with M3T-matched prior uncertainty (62, 47)
+- prior-covariance scale α for the core emissions (α = 0.1 → 127, α = 16 → 45)
+
+The control prior correlation is natural gas 5 km, other sectors independent. Values: `nyc_box_sensitivity.csv`.
+**Caveat for the low end.** Under this error model the loosest prior (α = 16, NYC box 45) still contains −57 Gg yr⁻¹ of negative emissions inside the NYC box, and α = 4 (65) contains −23, so those values are partly unphysical. The 20 km-correlation solution (48) now has little negative flux (−5) and is not rejected by the towers (Fig. 9), unlike under M6. The sensitivity to prior correlation still comes from the natural-gas field.
+
+### Independent evaluation — fig9_tower_evaluation
+NYC in situ towers, July–August 2023, measured vs simulated (footprint × prior or posterior emissions). (a, b) Mineola (urban) and LDEO (rural control): afternoon daily-mean enhancement, each relative to the site's own lowest 10% of the previous 24 h. (c) Timing: correlation of measured and simulated hourly afternoon enhancement at Mineola and Rutgers, with scenarios ordered by NYC-box emissions.
+- The towers cannot separate the posterior (89; Mineola r 0.63 on flight days) from the prior (149; 0.66) or from a solution without any leg-scale error term (123; 0.65).
+- They disfavour the loosest prior (α = 16; all-days r 0.07).
+
+(d) The absolute level at Mineola depends on a 30–48 ppb offset between the rural background sites, so it cannot test the totals.
+
+### Synthesis — fig10_synthesis
+(a) Scorecard by error source: background; retrieval (path length/DEM, HRRR meteorology × absorption, instrument calibration); transport; prior; noise. Each row gives the tests, the finding and a status. (b) NYC-box posterior under each modelling assumption:
+- **without a leg-scale or sequential error term:** 76–146 (reference error model across 9 background choices) or 119–142 (all broad additive terms removed)
+- **with one:** 83–89. The continuous-time error (89, recommended), M6 (84), and the M6 checks (background constructions, plane-only background, pinned per-flight offset, Student-t errors, time-correlated legs)
+- **prior choices under the continuous-time model:** 45–88
+
+Take-home: (1) white noise + an error wandering in flight time + a 40 km mismatch explains the residuals better than per-leg offsets; (2) the NYC box is ≈ 89 Gg yr⁻¹ (85 with leg offsets) whatever the background construction; (3) about 35 Gg yr⁻¹ depends on treating leg-scale or sequential error as error, and the prior's uncertainty and inventory move it further.
+
+### Not in the poster set
+All other figures are in `presentations/archive/` (see its README):
+- **The M6 versions of this poster set:** in `archive/m6/`, with `_m6` suffixes. Their captions are below.
+- **Figs. 4–6 and Table 1 (v2):** supporting detail.
+- **Fig. 7:** superseded by the prior table and maps.
+- **The reference-error-model figures:** `_reference` suffix.
+
+---
+
+## Earlier poster set (M6 error model; archived in archive/m6/)
+
+These captions describe the M6 versions, now in `archive/m6/` with an `_m6` suffix (e.g. `fig8_prior_sensitivity_m6.png`). They can be regenerated with `--variant m6`.
+
 
 These are the figures for the poster. All results use the M6 observation-error model unless stated: white measurement noise, an independent offset per survey leg, and a model–data mismatch correlated over 40 km (`M6_ERROR_MODEL.md`; RESIDUAL_INVESTIGATION.md §35–38). Results are exact re-solves from the control inversion's saved factors: M3T prior, six flights, 8,078 receptors, 52 legs. The NYC box is 40.4–41.1 °N, 74.3–73.5 °W and the core domain 39.9–42.1 °N, 76.9–72.5 °W. Headline: NYC-box CH₄ emissions 84.5 ± 8.2 Gg yr⁻¹ (M3T prior 149).
 

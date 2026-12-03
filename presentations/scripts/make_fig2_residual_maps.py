@@ -27,6 +27,11 @@ def main():
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     apply_figure_style(sizes=(9, 8, 7))
     d = load_receptors()
+    if _common.variant() == "ct":
+        # The CT background is plane-only, so z − Hx̂ still contains the leg-level part of the
+        # fitted sequential error (a background-like offset; mean ≈ +30 ppb). Map what is left
+        # after removing that leg mean, comparable to the M6 map (pre-fitted leg offsets removed).
+        d["post_resid"] = d.post_resid - d.seq_error_legmean
     pc, proj = projections()
     layers = ne_layers(CLIP)
     fig = plt.figure(figsize=(7.4, 4.0))
@@ -50,7 +55,7 @@ def main():
     cb = fig.colorbar(sc, cax=cax, extend="both")
     cb.set_label("Posterior residual z − Hx̂ (ppm XCH$_4$)", fontsize=8)
     fig.suptitle("Residuals remain spatially organized (banded or broad gradients) after the "
-                 "six-flight joint inversion" + (" (M6 error model)" if _common.variant() == "m6" else ""),
+                 "six-flight joint inversion" + {"m6": " (M6 error model)", "ct": " (continuous-time error model;\nleg mean of the fitted sequential error removed)"}.get(_common.variant(), ""),
                  x=0.02, ha="left", fontsize=9)
     fig.text(0.02, 0.008, "Gridlines every 1° longitude, 0.5° latitude. Star: Manhattan. "
              "Basemap: Natural Earth 1:10m.", fontsize=6.5, color="0.35")
