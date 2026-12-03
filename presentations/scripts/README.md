@@ -51,6 +51,10 @@ The map figures (2, 5, 6 and the prior maps) need cartopy and shapely.
 
 `_common.py` holds the shared items: paths, flight colours and labels, the default variant, the style settings (font-size ladder, 300-dpi tight save, embedded TrueType fonts) and the basemap helper.
 
+## Documents as PDF
+
+`bash make_doc_pdfs.sh` converts the Markdown documents (the six in `presentations/` and `bayes_opt/RESIDUAL_INVESTIGATION.md`) to `presentations/pdf/`, with the equations typeset. It needs pandoc (conda env `docs`: `mamba create -n docs -c conda-forge pandoc`) and TeX Live (`module load texlive/2026`); it uses lualatex with DejaVu fonts. Re-run it after editing any of those documents.
+
 ## Supporting scripts (outputs archived)
 
 These still run individually; their committed outputs are in `../archive/`.
