@@ -4,8 +4,8 @@ Draws:
   fig0_inversion_flowchart            streamlined five-step flow (slide size, 11 in wide)
   fig0_inversion_flowchart_poster     same flow at true poster size (~36 x 12.7 in;
                                       1 data unit = 1 inch; fonts 54/42/34/32 pt)
-  fig0_inversion_flowchart_detailed   multi-column version (settings as of §32)
-  fig0_inversion_flowchart_detailed_v2  same, updated for §33-34
+  fig0_inversion_flowchart_detailed[_v2]  multi-column versions for the reference run (§32, §33-34);
+                                      kept in DETAILED but no longer drawn (archived)
   fig0_inversion_flowchart_detailed_v3  same, for the M6 error model (§35-36) and the
                                       background ablation (BACKGROUND_ABLATION.md)
   fig0_inversion_configurations       where each term lives (fixed background, state
@@ -444,9 +444,7 @@ def main():
     streamlined(out)
     poster(out)
     if _common.variant() == "reference":
-        detailed(out, "v1")
-        detailed(out, "v2")
-        detailed(out, "v3")
+        detailed(out, "v3")          # v1, v2 (reference run, §32-34) are in presentations/archive/
         configurations(out)
 
 

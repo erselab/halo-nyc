@@ -55,27 +55,28 @@ Only Figs 2, 5 and 6 (maps) need cartopy and shapely. Only Fig 7 needs h5py.
 
 | script | outputs | inputs |
 |---|---|---|
-| `make_fig0_flowcharts.py` | `fig0_inversion_flowchart` (slide), `_poster` (true size 36 × 12.7 in), `_detailed`, `_detailed_v2`, `_detailed_v3` (M6 and ablation), `fig0_inversion_configurations` (where each term lives in each configuration); `--variant m6` gives `_m6` slide and poster flows | settings from `halo_oe` and the reference config (see `INVERSION_METHODS.md`); the configuration matrix reads `bayes_opt/figures/{m6,background_sensitivity,exclude_legs}/` CSVs |
+| `make_fig0_flowcharts.py` | `fig0_inversion_flowchart` (slide), `_poster` (true size 36 × 12.7 in), `_detailed_v3` (M6 and ablation; the reference-run `_detailed`, `_detailed_v2` are archived), `fig0_inversion_configurations` (where each term lives in each configuration); `--variant m6` gives `_m6` slide and poster flows | settings from `halo_oe` and the reference config (see `INVERSION_METHODS.md`); the configuration matrix reads `bayes_opt/figures/{m6,background_sensitivity,exclude_legs}/` CSVs |
 | `make_fig1_flux_scale_factors.py` | `fig1_flux_scale_factors` | constants from RESIDUAL_INVESTIGATION.md §19, §32.2 |
 | `make_fig2_residual_maps.py` | `fig2_residual_maps` | `bayes_opt/figures/footprint_land_water_fractions.csv`; Natural Earth |
 | `make_fig3_background_leg_offsets.py` | `fig3_background_leg_offsets` | receptor CSV (leg offsets); constants from §28.3, §23 |
 | `make_fig4_transport_sensitivity.py` | `fig4_transport_sensitivity` | constants from §15, §18, §20, §30.3 |
 | `make_fig5_water_exclusion.py` | `fig5_water_exclusion` | receptor CSV; Natural Earth; constants from §28.4, §32.3 |
 | `make_fig6_point_sources.py` | `fig6_point_sources` | `bayes_opt/figures/emissions_point_source_audit_landfill.csv`; receptor CSV; Natural Earth; constants from §9, §16, §21 |
-| `make_fig7_prior_inventory_spread.py` | `fig7_prior_inventory_spread`, `prior_inventory_totals_core.csv` | `nyc_ch4_emissions.h5`; M3T prior totals from bundle `tune_0.03ppm_5km` (constant) |
 | `make_fig8_prior_sensitivity.py` | `fig8_prior_sensitivity`, `nyc_box_sensitivity.csv` | `bayes_opt/figures/{inventory_comparison,prior_correlation,exclude_legs}/` CSVs (§33–34); `--variant m6`: every row under M6 from `m6/prior_sensitivity_m6.csv` (`scripts/m6_prior_sensitivity.py`) |
 | `make_fig9_tower_evaluation.py` | `fig9_tower_evaluation` | `bayes_opt/figures/tower_evaluation/{hourly,scores_background_variants}.csv`, `m6/partition_m6.csv`, `exclude_legs/aggregate_information_inv_m3t_6flight.csv` (§37; NYC towers Jul–Aug 2023) |
 | `make_fig10_synthesis.py` | `fig10_synthesis` | `bayes_opt/figures/m6/{priors,partition,robust,offset_sigma}_m6.csv`, `background_sensitivity/{variants,nyc_box_by_error_model,no_broad_terms,leg_time_correlation}.csv` (scorecard by error source; NYC box under each modelling assumption) |
 | `make_fig_prior_maps.py` | `fig_prior_emission_maps` | `bayes_opt/runs/inv_{edgar,epa,m3t}_6flight/fields.nc` (priors as used); `m6/priors_m6.csv` |
 | `make_table_prior_inventories.py` | `table_prior_inventories`, `prior_inventory_table.csv` | `bayes_opt/figures/m6/prior_inventory_totals_th.csv` (prior NYC-box and core sector totals, t/h and Gg/yr) |
-| `make_table1.py` | `table1_tests_summary[_v2]`, `table1_tests_highlights[_v2]` (v2 rows through §35) | `presentations/tests_summary[_v2].csv`, `tests_highlights[_v2].csv` |
+| `make_table1.py` | `table1_tests_summary_v2`, `table1_tests_highlights_v2` (rows through §35) | `presentations/tests_summary_v2.csv`, `tests_highlights_v2.csv` |
 
 `_common.py` holds the shared items: paths, flight colours and labels, the style settings (font-size ladder, 300-dpi tight save, embedded TrueType fonts) and the basemap helper.
 
 ## Things to know
 
 - **Hard-coded numbers.** Figs 1, 3, 4 and 6, and parts of 5 and 7, use values transcribed from tables in `RESIDUAL_INVESTIGATION.md`, because no CSV holds them. Each one is a named constant at the top of its script, with the § it comes from. If a section is revised, update the constant.
-- **Tables are data-driven.** Edit a row in the `tests_*.csv` file and re-run `make_table1.py`. The Markdown versions (`TESTS_TABLE*.md`, `TESTS_HIGHLIGHTS*.md`) are maintained by hand.
+- **Tables are data-driven.** Edit a row in the `tests_*.csv` file and re-run `make_table1.py`. The Markdown versions (`TESTS_TABLE_v2.md`, `TESTS_HIGHLIGHTS_v2.md`) are maintained by hand.
 - **Known stale label in Fig 6.** The open-circle legend entry ("residual cluster with ~zero prior mass") follows §9. §33.1 later showed that these clusters sit over 0.2–19× the median prior density. The script keeps the committed wording; change `CLUSTER_LABEL` to update it.
 - **Null geometries.** Some Natural Earth caches / pyshp versions return records with no geometry; `ne_layers` skips them (no effect on the drawn layers).
 - **Reproducibility check (2026-12-02).** The regenerated PNGs match the committed ones in pixel dimensions and pixel content, except as follows. `table1_tests_summary` differs only in sub-pixel anti-aliasing of the § labels. The three `_v2` files gain a ~0.1 in margin, because the committed copies were saved without a tight bounding box. Both CSVs agree to 0.01.
+
+Superseded outputs (reference error model, Fig 7, Table 1 v1, Fig 0 detailed v1/v2) are in `presentations/archive/`; see its README.
