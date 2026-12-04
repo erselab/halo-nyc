@@ -41,22 +41,45 @@ def leg_offsets(d):
 def main():
     out = outdir_from_args(__doc__)
     apply_figure_style(sizes=(9, 8, 7))
-    legs = leg_offsets(load_receptors())
+    rec = load_receptors()
+    legs = leg_offsets(rec)
     assert sum(len(g) for g in legs.values()) == 52
     fig, axs = plt.subplots(1, 3, figsize=(7.4, 3.2), gridspec_kw=dict(width_ratios=[1.15, 1, 1], wspace=0.62))
     a, b, c = axs
-    for f in FL:
-        g = legs[f]
-        a.plot(np.arange(1, len(g) + 1), g.off.values, "-o", color=COL[f], ms=3, lw=1.2, label=SH[f])
-    a.axhline(0, color="0.6", lw=0.8, ls="--")
-    a.set_xticks(range(1, 11))
-    a.set_xlabel("Survey leg (time order)")
+    ct = _common.variant() == "ct" and "t_h" in rec
+    STEP = 0.2                                     # ppm between stacked flights (continuous-time panel)
+    for k, f in enumerate(FL):
+        if ct:      # the fitted sequential error along each flight, stacked (continuous-time model)
+            r = rec[rec.fid == f].sort_values("t_h")
+            off = -k * STEP
+            a.axhline(off, color="0.8", lw=0.6, zorder=0)
+            gap = np.r_[False, np.diff(r.t_h.values) > 2 / 60]           # break the line across turns
+            y = np.where(gap, np.nan, r.seq_error.values + off)
+            a.plot(r.t_h, y, "-", color=COL[f], lw=0.9)
+            a.text(-0.08, off, SH[f], color=COL[f], fontsize=6.5, ha="right", va="center")
+        else:
+            g = legs[f]
+            a.plot(np.arange(1, len(g) + 1), g.off.values, "-o", color=COL[f], ms=3, lw=1.2, label=SH[f])
+    if not ct:
+        a.axhline(0, color="0.6", lw=0.8, ls="--")
+    if ct:
+        a.set_xlabel("Hours since the flight's first receptor")
+        a.set_yticks([])
+        a.spines["left"].set_visible(False)
+        ybar = -STEP * 5 - 0.19
+        a.plot([3.2, 3.2], [ybar, ybar + 0.1], color="#1b1b1b", lw=1.5)
+        a.text(3.13, ybar + 0.05, "0.1 ppm", fontsize=6.5, va="center", ha="right")
+        a.set_ylim(ybar - 0.03, 0.17)
+    else:
+        a.set_xticks(range(1, 11))
+        a.set_xlabel("Survey leg (time order)")
     a.set_ylabel("Fitted leg background offset (ppm)")
-    a.legend(frameon=False, fontsize=6.5, loc="upper right", ncol=1, handlelength=1.2)
-    if _common.variant() == "ct":
-        allo = np.concatenate([g.off.values for g in legs.values()])
-        a.set_ylabel("Leg mean of the fitted\nsequential error (ppm)")
-        a.set_title(f"Fitted continuous-time error, leg means:\n{allo.min():+.2f} to {allo.max():+.2f} ppm".replace("-", "−"),
+    if not ct:
+        a.legend(frameon=False, fontsize=6.5, loc="upper right", ncol=1, handlelength=1.2)
+    if ct:
+        a.set_ylabel("")
+        a.set_title(f"Fitted error wandering in flight time:\n{rec.seq_error.min():+.2f} to "
+                    f"{rec.seq_error.max():+.2f} ppm, rms {np.sqrt(np.mean(rec.seq_error ** 2)):.3f}".replace("-", "−"),
                     loc="left", fontsize=8)
     elif _common.variant() == "m6":
         allo = np.concatenate([g.off.values for g in legs.values()])

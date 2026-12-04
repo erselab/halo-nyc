@@ -27,11 +27,17 @@ def main():
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     apply_figure_style(sizes=(9, 8, 7))
     d = load_receptors()
-    if _common.variant() == "ct":
-        # The CT background is plane-only, so z − Hx̂ still contains the leg-level part of the
-        # fitted sequential error (a background-like offset; mean ≈ +30 ppb). Map what is left
-        # after removing that leg mean, comparable to the M6 map (pre-fitted leg offsets removed).
-        d["post_resid"] = d.post_resid - d.seq_error_legmean
+    ct = _common.variant() == "ct"
+    if ct:
+        # Whitened innovations w = G^(-1/2) d: under a correct model independent N(0, 1), so any
+        # remaining structure is what the whole model (prior + error covariance) fails to explain.
+        import pandas as pd
+        d["post_resid"] = d.w
+        st = pd.read_csv(_common.CTDATA / "whitened_stats.csv")
+        st = st[st.model == "continuous-time error"].set_index("flight")
+        stm6 = pd.read_csv(_common.CTDATA / "whitened_stats.csv")
+        stm6 = stm6[stm6.model == "M6"].set_index("flight")
+    vlim = 3.0 if ct else VLIM
     pc, proj = projections()
     layers = ne_layers(CLIP)
     fig = plt.figure(figsize=(7.4, 4.0))
@@ -42,19 +48,29 @@ def main():
         draw_basemap(ax, layers, EXT, pc, gridlines=([-75, -74, -73], [40.5, 41, 41.5]))
         axs.append(ax)
         s = d[d.fid == f]
-        sc = ax.scatter(s.lon, s.lat, c=s.post_resid, s=2.2, cmap="RdBu_r", vmin=-VLIM, vmax=VLIM,
+        sc = ax.scatter(s.lon, s.lat, c=s.post_resid, s=2.2, cmap="RdBu_r", vmin=-vlim, vmax=vlim,
                         lw=0, transform=pc, rasterized=True, zorder=3)
         rms = np.sqrt(np.mean(s.post_resid ** 2))
         ax.set_title(SH[f], loc="left")
-        ax.text(0.02, 0.97, f"RMS {rms:.3f} ppm, n = {len(s):,}\nstatus: {STATUS[f]}",
+        lab = (f"var {st.loc[f, 'var']:.2f}, lag-1 {st.loc[f, 'lag1']:+.2f}, kurt. {st.loc[f, 'kurtosis']:+.1f}"
+               f"\n|w| > 3: {st.loc[f, 'frac_gt3']:.1%}" if ct else
+               f"RMS {rms:.3f} ppm, n = {len(s):,}\nstatus: {STATUS[f]}")
+        ax.text(0.02, 0.97, lab,
                 transform=ax.transAxes, va="top", fontsize=6.5,
                 bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.2), zorder=6)
     axs[0].text(-74.05, 40.83, "NYC", transform=pc, fontsize=6.5, ha="right", va="bottom", zorder=6,
                 color="#333333")
     cax = fig.add_axes([0.88, 0.17, 0.016, 0.6])
     cb = fig.colorbar(sc, cax=cax, extend="both")
-    cb.set_label("Posterior residual z − Hx̂ (ppm XCH$_4$)", fontsize=8)
-    fig.suptitle("Residuals remain spatially organized (banded or broad gradients) after the "
+    cb.set_label("Whitened innovation w (σ units)" if ct else "Posterior residual z − Hx̂ (ppm XCH$_4$)", fontsize=8)
+    if ct:
+        a, m = st.loc["all"], stm6.loc["all"]
+        fig.suptitle("Whitened innovations w = G$^{-1/2}$d (continuous-time error model): independent N(0, 1) if the "
+                     f"model is right.\nAll flights: variance {a['var']:.2f}, along-track lag-1 {a['lag1']:+.2f}, "
+                     f"excess kurtosis {a['kurtosis']:+.1f} (M6: {m['var']:.2f}, {m['lag1']:+.2f}, {m['kurtosis']:+.1f})",
+                     x=0.02, ha="left", fontsize=8.5)
+    else:
+      fig.suptitle("Residuals remain spatially organized (banded or broad gradients) after the "
                  "six-flight joint inversion" + {"m6": " (M6 error model)", "ct": " (continuous-time error model;\nleg mean of the fitted sequential error removed)"}.get(_common.variant(), ""),
                  x=0.02, ha="left", fontsize=9)
     fig.text(0.02, 0.008, "Gridlines every 1° longitude, 0.5° latitude. Star: Manhattan. "
