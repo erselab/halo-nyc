@@ -50,6 +50,7 @@ The map figures (2, 5, 6 and the prior maps) need cartopy and shapely.
 | `make_fig8_prior_sensitivity.py` | `fig8_prior_sensitivity`, `nyc_box_sensitivity.csv` | `m6/prior_sensitivity_m6.csv` (`bayes_opt/scripts/m6_prior_sensitivity.py`) |
 | `make_fig9_tower_evaluation.py` | `fig9_tower_evaluation` | `bayes_opt/figures/tower_evaluation/{hourly,scores_background_variants}.csv`, `m6/partition_m6.csv`, `exclude_legs/aggregate_information_inv_m3t_6flight.csv` (§37; NYC towers Jul–Aug 2023) |
 | `make_fig10_synthesis.py` | `fig10_synthesis` | `m6/{priors,partition,robust,offset_sigma}_m6.csv`, `background_sensitivity/{variants,nyc_box_by_error_model,no_broad_terms,leg_time_correlation}.csv` |
+| `make_fig_conclusions.py` | `fig_conclusions` (NYC-box sectors: M3T prior, posterior, EDGAR and EPA) | `ct/prior_sensitivity_ct.csv` (`bayes_opt/scripts/export_ct_results.py priors`) |
 
 `_common.py` holds the shared items: paths, flight colours and labels, the default variant, the style settings (font-size ladder, 300-dpi tight save, embedded TrueType fonts) and the basemap helper.
 

@@ -60,6 +60,9 @@ NYC in situ towers, July–August 2023, measured vs simulated (footprint × prio
 
 Take-home: (1) white noise + an error wandering in flight time + a 40 km mismatch explains the residuals better than per-leg offsets; (2) the NYC box is ≈ 89 Gg yr⁻¹ (85 with leg offsets) whatever the background construction; (3) about 35 Gg yr⁻¹ depends on treating leg-scale or sequential error as error, and the prior's uncertainty and inventory move it further.
 
+### Conclusions — fig_conclusions
+NYC-box (40.4–41.1° N, 74.3–73.5° W) CH₄ emissions by sector (left) and in total (right), in Gg yr⁻¹ (top axis: t h⁻¹). Open grey circle: M3T prior; blue: HALO posterior ± 1σ under the best-fitting error model; arrow: prior → posterior. Orange squares and green triangles mark the EDGAR (2022) and EPA gridded (2020) inventories as the inversion uses them. HALO lowers the total from 149 to 89 ± 8. Most of the reduction is wastewater (47 → 12 ± 5), which brings it into line with EDGAR (16) and EPA (13). Natural gas falls from 77 to 56 ± 7 but stays above both inventories and depends on the prior (Fig 8). Landfill moves little (18 → 14 ± 3). "Other" is unconstrained by the flights.
+
 ### Not in the poster set
 All other figures are in `presentations/archive/` (see its README):
 - **The M6 versions of this poster set:** in `archive/m6/`, with `_m6` suffixes. Their captions are below.
