@@ -17,6 +17,7 @@ Parts (all by default; or name them):
   profiles   figures/ct/sigma_likelihood_profiles_ct.csv: log-likelihood profiles of
              s, σ_t, σ_D and τ (fig_sigma_fit)
   tower      CT posterior flux maps appended to evaluation/tower_scenarios.npz (Fig 9)
+  whiten     whitened innovations G^(-1/2) d for CT and M6 (Fig 2) and their statistics
 
 Run from bayes_opt/:  python scripts/export_ct_results.py [receptors priors profiles tower]
 """
@@ -110,6 +111,50 @@ def part_receptors():
           f"residual rms {np.sqrt(np.mean(resid ** 2)) * 1e3:.1f} ppb, sequential error rms {np.sqrt(np.mean(e ** 2)) * 1e3:.1f} ppb, "
           f"after removing it {np.sqrt(np.mean((resid - e) ** 2)) * 1e3:.1f} ppb",
           flush=True)
+
+
+def part_whiten():
+    """Whitened innovations w = G^(-1/2) d (symmetric, so independent of receptor order).
+
+    Under a correct model (prior, Jacobian and error model) w is independent N(0, 1): no
+    spatial or along-track structure, unit variance. Done for CT and, for comparison, M6
+    (control data and R). Adds columns w (CT) and t_h (elapsed hours) to receptors_ct.csv and
+    writes figures/ct/whitened_stats.csv (per flight: mean, variance, excess kurtosis,
+    along-track lag-1 autocorrelation, fraction |w| > 3).
+    """
+    from scipy import stats
+    from m6_factor_followups import m6_pieces
+    s = Setup(CONTROL)
+
+    def whiten(G, d):
+        lam, V = np.linalg.eigh(G)
+        return V @ ((V.T @ d) / np.sqrt(lam))
+
+    w_ct = whiten(s.core + s.other + s.R(), s.d)
+    meas, corr = m6_pieces(s.S)
+    w_m6 = whiten(s.S.HSH + meas ** 2 * np.eye(s.S.n) + corr, s.S.d)
+    rows = []
+    for name, w in (("continuous-time error", w_ct), ("M6", w_m6)):
+        for f in ["all"] + list(range(len(s.S.view.flight_ids))):
+            m = np.ones(s.S.n, bool) if f == "all" else s.fl == f
+            lag = []
+            for g in (np.unique(s.fl) if f == "all" else [f]):
+                o = np.flatnonzero(s.fl == g)
+                o = o[np.argsort(s.tu[o], kind="stable")]
+                lag.append(np.corrcoef(w[o][:-1], w[o][1:])[0, 1])
+            rows.append(dict(model=name, flight="all" if f == "all" else s.S.view.flight_ids[f], n=int(m.sum()),
+                             mean=w[m].mean(), var=w[m].var(), kurtosis=stats.kurtosis(w[m]),
+                             lag1=float(np.mean(lag)), frac_gt3=float(np.mean(np.abs(w[m]) > 3))))
+            if f == "all":
+                print(f"{name:22s} var {w.var():.3f}  kurtosis {stats.kurtosis(w):+.2f}  lag-1 {np.mean(lag):+.3f}  "
+                      f"|w|>3 {np.mean(np.abs(w) > 3):.2%}", flush=True)
+    pd.DataFrame(rows).to_csv(f"{OUT}/whitened_stats.csv", index=False)
+    d = pd.read_csv(f"{OUT}/receptors_ct.csv")
+    d["w"] = w_ct
+    d["w_m6"] = w_m6
+    t0 = pd.Series(s.tu).groupby(s.fl).transform("min").values
+    d["t_h"] = (s.tu - t0) / 3600.0
+    d.to_csv(f"{OUT}/receptors_ct.csv", index=False)
 
 
 def part_priors():
